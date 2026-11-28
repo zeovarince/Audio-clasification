@@ -16,15 +16,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libsndfile1 \
     libgomp1 \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --create-home --uid 10001 appuser
+    && useradd --create-home --uid 10001 appuser \
+    && mkdir -p /app/data \
+    && chown appuser:appuser /app/data
 
 COPY requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY --chown=appuser:appuser backend/main.py backend/inference.py backend/features.py ./
+COPY --chown=appuser:appuser backend/main.py backend/inference.py backend/features.py backend/admin_routes.py backend/db.py backend/security.py ./
 COPY --chown=appuser:appuser backend/models/MODEL_KLASIFIKASIV3-0.joblib ./models/MODEL_KLASIFIKASIV3-0.joblib
 COPY --chown=appuser:appuser backend/models/MODEL_KLASIFIKASIV3-0.pkl ./models/MODEL_KLASIFIKASIV3-0.pkl
 
+ENV DB_PATH=/app/data/silentguard.db
 USER appuser
 EXPOSE 8000
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

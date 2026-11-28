@@ -1,16 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { healthCheck } from "@/lib/api";
-import {
-  DEFAULT_THRESHOLD_1,
-  DEFAULT_THRESHOLD_2,
-  DEFAULT_CALM_HOLD_SECONDS,
-  DEFAULT_CONFIRM_DELAY_SECONDS,
-  DEFAULT_ALARM_REPEAT_SECONDS,
-  DEFAULT_MIC_GAIN,
-  MAX_MIC_GAIN,
-} from "@/lib/config";
 
 interface SettingsDrawerProps {
   isOpen: boolean;
@@ -21,14 +13,26 @@ interface SettingsDrawerProps {
   confirmDelaySeconds: number;
   alarmRepeatSeconds: number;
   micGain: number;
-  onThreshold1Change: (v: number) => void;
-  onThreshold2Change: (v: number) => void;
-  onCalmHoldChange: (v: number) => void;
-  onConfirmDelayChange: (v: number) => void;
-  onAlarmRepeatChange: (v: number) => void;
-  onMicGainChange: (v: number) => void;
-  onResetDefaults: () => void;
 }
+
+interface ConnectionResult {
+  ok: boolean;
+  message: string;
+}
+
+const rowStyle = {
+  display: "flex",
+  justifyContent: "space-between",
+  gap: "20px",
+  padding: "14px 0",
+  borderBottom: "1px solid var(--color-glass-edge)",
+} as const;
+
+const valueStyle = {
+  fontFamily: "var(--font-mono)",
+  color: "var(--color-frost-glow)",
+  textAlign: "right" as const,
+};
 
 export default function SettingsDrawer({
   isOpen,
@@ -39,38 +43,39 @@ export default function SettingsDrawer({
   confirmDelaySeconds,
   alarmRepeatSeconds,
   micGain,
-  onThreshold1Change,
-  onThreshold2Change,
-  onCalmHoldChange,
-  onConfirmDelayChange,
-  onAlarmRepeatChange,
-  onMicGainChange,
-  onResetDefaults,
 }: SettingsDrawerProps) {
-  const [healthResult, setHealthResult] = useState<string | null>(null);
-  const [healthLoading, setHealthLoading] = useState(false);
+  const [connectionResult, setConnectionResult] =
+    useState<ConnectionResult | null>(null);
+  const [connectionLoading, setConnectionLoading] = useState(false);
 
   const testConnection = useCallback(async () => {
-    setHealthLoading(true);
-    setHealthResult(null);
+    setConnectionLoading(true);
+    setConnectionResult(null);
     try {
       const result = await healthCheck();
-      setHealthResult(
-        `Status: ${result.status}\nModel: ${result.model_loaded ? `${result.model_version ?? "Tidak diketahui"} (${result.feature_count ?? "?"} fitur)` : "Belum dimuat"}\nscikit-learn: ${result.sklearn_version}`
-      );
-    } catch (err) {
-      setHealthResult(
-        `Gagal: ${err instanceof Error ? err.message : "Tidak diketahui"}`
-      );
+      const modelName = result.model_version ?? "model";
+      setConnectionResult({
+        ok: result.model_loaded,
+        message: result.model_loaded
+          ? `Koneksi siap. Model ${modelName} aktif.`
+          : "Koneksi tersedia, model belum dimuat.",
+      });
+    } catch (error) {
+      setConnectionResult({
+        ok: false,
+        message:
+          error instanceof Error
+            ? `Koneksi gagal. ${error.message}`
+            : "Koneksi gagal. Silakan coba lagi.",
+      });
     } finally {
-      setHealthLoading(false);
+      setConnectionLoading(false);
     }
   }, []);
 
-  // Keyboard escape
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) onClose();
+    const handler = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && isOpen) onClose();
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
@@ -78,27 +83,26 @@ export default function SettingsDrawer({
 
   return (
     <>
-      {/* Overlay */}
       <div
         className={`drawer-overlay ${isOpen ? "open" : ""}`}
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Panel */}
-      <div
+      <aside
         className={`drawer-panel ${isOpen ? "open" : ""}`}
         role="dialog"
         aria-label="Pengaturan"
-        aria-modal="true"
+        aria-modal={isOpen}
+        aria-hidden={!isOpen}
+        inert={!isOpen}
       >
-        {/* Header */}
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            marginBottom: "32px",
+            marginBottom: "12px",
           }}
         >
           <h2
@@ -126,285 +130,117 @@ export default function SettingsDrawer({
               stroke="currentColor"
               strokeWidth="2"
               strokeLinecap="round"
+              aria-hidden="true"
             >
               <path d="M18 6L6 18M6 6l12 12" />
             </svg>
           </button>
         </div>
 
-        {/* Ambang Alarm 1 */}
-        <div style={{ marginBottom: "24px" }}>
-          <label
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              fontSize: "14px",
-              color: "var(--color-moon-mist)",
-              marginBottom: "8px",
-            }}
-          >
-            <span>Ambang Alarm 1</span>
-            <span
-              style={{
-                fontFamily: "var(--font-mono)",
-                color: "var(--color-frost-glow)",
-              }}
-            >
-              {threshold1}%
-            </span>
-          </label>
-          <input
-            type="range"
-            min="10"
-            max={threshold2 - 1}
-            value={threshold1}
-            onChange={(e) => onThreshold1Change(Number(e.target.value))}
-          />
-          <div style={{ fontSize: "11px", color: "var(--color-fog-veil)", marginTop: "6px" }}>
-            Model 3.0 mengklasifikasikan audio sebagai berisik mulai probabilitas 50%. Ambang Alarm 1 diatur terpisah dan default-nya 60%, dengan konfirmasi 3 detik.
+        <p style={{ color: "var(--color-fog-veil)", lineHeight: 1.6 }}>
+          Nilai aktif berlaku untuk semua pengunjung. Pengaturan ini diatur oleh
+          admin.
+        </p>
+
+        <dl style={{ margin: "24px 0 28px" }}>
+          <div style={rowStyle}>
+            <dt>Ambang Alarm 1</dt>
+            <dd style={{ ...valueStyle, margin: 0 }}>{threshold1}%</dd>
           </div>
-        </div>
-
-        {/* Ambang Alarm 2 */}
-        <div style={{ marginBottom: "24px" }}>
-          <label
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              fontSize: "14px",
-              color: "var(--color-moon-mist)",
-              marginBottom: "8px",
-            }}
-          >
-            <span>Ambang Alarm 2</span>
-            <span
-              style={{
-                fontFamily: "var(--font-mono)",
-                color: "var(--color-frost-glow)",
-              }}
-            >
-              {threshold2}%
-            </span>
-          </label>
-          <input
-            type="range"
-            min={threshold1 + 1}
-            max="100"
-            value={threshold2}
-            onChange={(e) => onThreshold2Change(Number(e.target.value))}
-          />
-        </div>
-
-        {/* Waktu Konfirmasi Alarm */}
-        <div style={{ marginBottom: "24px" }}>
-          <label
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              fontSize: "14px",
-              color: "var(--color-moon-mist)",
-              marginBottom: "8px",
-            }}
-          >
-            <span>Tunda konfirmasi alarm (detik)</span>
-            <span
-              style={{
-                fontFamily: "var(--font-mono)",
-                color: "var(--color-frost-glow)",
-              }}
-            >
-              {confirmDelaySeconds}s
-            </span>
-          </label>
-          <input
-            type="range"
-            min="0"
-            max="30"
-            value={confirmDelaySeconds}
-            onChange={(e) => onConfirmDelayChange(Number(e.target.value))}
-          />
-          <div
-            style={{
-              fontSize: "11px",
-              color: "var(--color-fog-veil)",
-              marginTop: "4px",
-            }}
-          >
-            Ketika terdeteksi ramai, alarm menunggu selama ini sebelum berbunyi.
-            Jika skor turun kembali sebelum waktunya, alarm tidak jadi berbunyi.
+          <div style={rowStyle}>
+            <dt>Ambang Alarm 2</dt>
+            <dd style={{ ...valueStyle, margin: 0 }}>{threshold2}%</dd>
           </div>
-        </div>
-
-        {/* Jeda Pengulangan Alarm */}
-        <div style={{ marginBottom: "24px" }}>
-          <label
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              fontSize: "14px",
-              color: "var(--color-moon-mist)",
-              marginBottom: "8px",
-            }}
-          >
-            <span>Jeda ulangi alarm (detik)</span>
-            <span
-              style={{
-                fontFamily: "var(--font-mono)",
-                color: "var(--color-frost-glow)",
-              }}
-            >
-              {alarmRepeatSeconds}s
-            </span>
-          </label>
-          <input
-            type="range"
-            min="5"
-            max="60"
-            value={alarmRepeatSeconds}
-            onChange={(e) => onAlarmRepeatChange(Number(e.target.value))}
-          />
-          <div
-            style={{
-              fontSize: "11px",
-              color: "var(--color-fog-veil)",
-              marginTop: "4px",
-            }}
-          >
-            Jika ruangan masih terus ramai setelah alarm berbunyi, alarm akan
-            berbunyi ulang setiap interval detik ini.
+          <div style={rowStyle}>
+            <dt>Jeda konfirmasi</dt>
+            <dd style={{ ...valueStyle, margin: 0 }}>{confirmDelaySeconds} detik</dd>
           </div>
-        </div>
-
-        {/* Tahan Tenang */}
-        <div style={{ marginBottom: "32px" }}>
-          <label
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              fontSize: "14px",
-              color: "var(--color-moon-mist)",
-              marginBottom: "8px",
-            }}
-          >
-            <span>Tahan tenang (detik)</span>
-            <span
-              style={{
-                fontFamily: "var(--font-mono)",
-                color: "var(--color-frost-glow)",
-              }}
-            >
-              {calmHoldSeconds}s
-            </span>
-          </label>
-          <input
-            type="range"
-            min="1"
-            max="30"
-            value={calmHoldSeconds}
-            onChange={(e) => onCalmHoldChange(Number(e.target.value))}
-          />
-          <div
-            style={{
-              fontSize: "11px",
-              color: "var(--color-fog-veil)",
-              marginTop: "4px",
-            }}
-          >
-            Setelah ramai, ruangan harus konsisten tenang selama durasi ini
-            sebelum status resmi kembali aman (mencegah alarm hidup-mati berulang
-            kali).
+          <div style={rowStyle}>
+            <dt>Pengulangan alarm</dt>
+            <dd style={{ ...valueStyle, margin: 0 }}>{alarmRepeatSeconds} detik</dd>
           </div>
-        </div>
-
-        {/* Sensitivitas Mikrofon (Gain) */}
-        <div style={{ marginBottom: "32px" }}>
-          <label
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              fontSize: "14px",
-              color: "var(--color-moon-mist)",
-              marginBottom: "8px",
-            }}
-          >
-            <span>Sensitivitas Mikrofon</span>
-            <span
-              style={{
-                fontFamily: "var(--font-mono)",
-                color: "var(--color-frost-glow)",
-              }}
-            >
-              {micGain.toFixed(1)}x
-            </span>
-          </label>
-          <input
-            type="range"
-            min="1.0"
-            max={MAX_MIC_GAIN}
-            step="0.1"
-            value={micGain}
-            onChange={(e) => onMicGainChange(Number(e.target.value))}
-          />
-          <div
-            style={{
-              fontSize: "11px",
-              color: "var(--color-fog-veil)",
-              marginTop: "4px",
-            }}
-          >
-            Gain awal {DEFAULT_MIC_GAIN.toFixed(1)}x. Naikkan bertahap bila skor terlalu rendah, maksimal {MAX_MIC_GAIN.toFixed(1)}x. Jika suara terdengar pecah, turunkan kembali.
+          <div style={rowStyle}>
+            <dt>Tahan tenang</dt>
+            <dd style={{ ...valueStyle, margin: 0 }}>{calmHoldSeconds} detik</dd>
           </div>
-        </div>
+          <div style={rowStyle}>
+            <dt>Sensitivitas mikrofon</dt>
+            <dd style={{ ...valueStyle, margin: 0 }}>{micGain.toFixed(1)}x</dd>
+          </div>
+        </dl>
 
-        {/* Divider */}
-        <div
+        <Link
+          className="btn-ghost"
+          href="/admin"
+          onClick={onClose}
           style={{
-            height: "1px",
-            background:
-              "linear-gradient(90deg, transparent, var(--color-glass-edge), transparent)",
-            marginBottom: "24px",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "8px",
+            textDecoration: "none",
+            marginBottom: "30px",
           }}
-        />
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+          Masuk Admin
+        </Link>
 
-        {/* Tes Koneksi */}
-        <div style={{ marginBottom: "16px" }}>
+        <section aria-labelledby="connection-title">
+          <h3
+            id="connection-title"
+            style={{
+              fontSize: "14px",
+              fontWeight: 600,
+              color: "var(--color-moon-mist)",
+              marginBottom: "12px",
+            }}
+          >
+            Koneksi backend
+          </h3>
           <button
             className="btn-ghost"
             onClick={testConnection}
-            disabled={healthLoading}
-            style={{ width: "100%", justifyContent: "center" }}
+            disabled={connectionLoading}
+            style={{ padding: "8px 14px" }}
           >
-            {healthLoading ? "Memeriksa..." : "Tes koneksi backend"}
+            <span aria-hidden="true">{connectionLoading ? "…" : "↻"}</span>
+            <span>{connectionLoading ? "Memeriksa koneksi..." : "Tes Koneksi"}</span>
           </button>
-        </div>
-
-        {healthResult && (
-          <pre
-            style={{
-              background: "rgba(199, 211, 234, 0.04)",
-              padding: "12px",
-              borderRadius: "var(--radius-badge)",
-              fontSize: "12px",
-              fontFamily: "var(--font-mono)",
-              color: "var(--color-frost-glow)",
-              whiteSpace: "pre-wrap",
-              margin: "0 0 24px",
-              boxShadow: "var(--shadow-border)",
-            }}
-          >
-            {healthResult}
-          </pre>
-        )}
-
-        {/* Kembalikan Default */}
-        <button
-          className="btn-ghost"
-          onClick={onResetDefaults}
-          style={{ width: "100%", justifyContent: "center" }}
-        >
-          Kembalikan default
-        </button>
-      </div>
+          {connectionResult && (
+            <p
+              role="status"
+              aria-live="polite"
+              style={{
+                display: "flex",
+                alignItems: "flex-start",
+                gap: "8px",
+                marginTop: "14px",
+                color: connectionResult.ok
+                  ? "var(--color-frost-glow)"
+                  : "var(--color-status-alert)",
+                fontSize: "13px",
+                lineHeight: 1.5,
+              }}
+            >
+              <span aria-hidden="true">{connectionResult.ok ? "✓" : "!"}</span>
+              <span>{connectionResult.message}</span>
+            </p>
+          )}
+        </section>
+      </aside>
     </>
   );
 }

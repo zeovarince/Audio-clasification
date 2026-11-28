@@ -230,3 +230,13 @@ CLAUDE.md
 /alrm/
 /docs/
 .numba_cache/
+
+# Secrets and persistent local databases
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3

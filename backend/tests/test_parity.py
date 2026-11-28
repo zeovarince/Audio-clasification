@@ -118,8 +118,11 @@ def test_predict_endpoint_pcm_stream():
     assert "noise_probability" in data
     assert "label" in data
     assert "processing_ms" in data
+    assert "rms_dbfs" in data
     assert 0.0 <= data["noise_probability"] <= 1.0
     assert data["label"] in ["berisik", "non-berisik"]
+    # Sinus amplitudo 0.5 memiliki RMS sekitar -9.03 dBFS.
+    assert -10.0 < data["rms_dbfs"] < -8.0
 
 
 def test_predict_validation_errors():

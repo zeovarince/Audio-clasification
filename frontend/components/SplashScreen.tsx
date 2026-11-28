@@ -197,7 +197,7 @@ export default function SplashScreen({ onFinish }: SplashScreenProps) {
           height: "500px",
           borderRadius: "50%",
           background:
-            "radial-gradient(circle, rgba(152, 192, 239, 0.22) 0%, rgba(102, 58, 243, 0.12) 40%, transparent 70%)",
+            "radial-gradient(circle, rgba(152, 192, 239, 0.22) 0%, rgba(152, 192, 239, 0.12) 40%, transparent 70%)",
           filter: "blur(40px)",
           pointerEvents: "none",
         }}
@@ -294,9 +294,9 @@ export default function SplashScreen({ onFinish }: SplashScreenProps) {
               top: 0,
               bottom: 0,
               width: "100%",
-              background: "linear-gradient(90deg, #663af3, #98c0ef)",
+              background: "linear-gradient(90deg, #98c0ef, #d8ecf8)",
               transformOrigin: "left center",
-              boxShadow: "0 0 10px rgba(102, 58, 243, 0.6)",
+              boxShadow: "0 0 10px rgba(152, 192, 239, 0.6)",
               transform: "scaleX(0)",
             }}
           />

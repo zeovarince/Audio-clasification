@@ -18,7 +18,14 @@ import {
 } from "@/lib/alarm-machine";
 import { createSmoother } from "@/lib/smoothing";
 import { createAlarmPlayer } from "@/lib/alarm-player";
-import { ApiError } from "@/lib/api";
+import {
+  ApiError,
+  createEvent,
+  getSettings,
+  updateEvent,
+  type GlobalSettings,
+} from "@/lib/api";
+import { createEventTracker } from "@/lib/event-tracker";
 import {
   DEFAULT_THRESHOLD_1,
   DEFAULT_THRESHOLD_2,
@@ -28,7 +35,72 @@ import {
   DEFAULT_MIC_GAIN,
   JUMP_TO_ALARM_2,
   SMOOTHING_WINDOW,
+  SETTINGS_POLL_INTERVAL_MS,
 } from "@/lib/config";
+
+type DashboardSettings = Omit<GlobalSettings, "updated_at">;
+
+const DEFAULT_SETTINGS: DashboardSettings = {
+  threshold1: DEFAULT_THRESHOLD_1,
+  threshold2: DEFAULT_THRESHOLD_2,
+  calmHoldSeconds: DEFAULT_CALM_HOLD_SECONDS,
+  confirmDelaySeconds: DEFAULT_CONFIRM_DELAY_SECONDS,
+  alarmRepeatSeconds: DEFAULT_ALARM_REPEAT_SECONDS,
+  micGain: DEFAULT_MIC_GAIN,
+};
+
+function toDashboardSettings(settings: GlobalSettings): DashboardSettings {
+  return {
+    threshold1: settings.threshold1,
+    threshold2: settings.threshold2,
+    calmHoldSeconds: settings.calmHoldSeconds,
+    confirmDelaySeconds: settings.confirmDelaySeconds,
+    alarmRepeatSeconds: settings.alarmRepeatSeconds,
+    micGain: settings.micGain,
+  };
+}
+
+function sameSettings(
+  first: DashboardSettings,
+  second: DashboardSettings
+): boolean {
+  return (
+    first.threshold1 === second.threshold1 &&
+    first.threshold2 === second.threshold2 &&
+    first.calmHoldSeconds === second.calmHoldSeconds &&
+    first.confirmDelaySeconds === second.confirmDelaySeconds &&
+    first.alarmRepeatSeconds === second.alarmRepeatSeconds &&
+    first.micGain === second.micGain
+  );
+}
+
+function makeAlarmMachine(settings: DashboardSettings) {
+  return createAlarmMachine({
+    threshold1: settings.threshold1,
+    threshold2: settings.threshold2,
+    calmHoldMs: settings.calmHoldSeconds * 1000,
+    jumpToAlarm2: JUMP_TO_ALARM_2,
+    confirmDelayMs: settings.confirmDelaySeconds * 1000,
+    repeatIntervalMs: settings.alarmRepeatSeconds * 1000,
+  });
+}
+
+async function getSettingsWithTimeout(): Promise<GlobalSettings> {
+  const controller = new AbortController();
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timeoutId = setTimeout(() => {
+      controller.abort();
+      reject(new Error("Pengaturan server tidak merespons dalam 3 detik."));
+    }, 3000);
+  });
+
+  try {
+    return await Promise.race([getSettings(controller.signal), timeout]);
+  } finally {
+    if (timeoutId !== undefined) clearTimeout(timeoutId);
+  }
+}
 
 export default function Home() {
   // State aplikasi
@@ -69,11 +141,6 @@ export default function Home() {
 
   // Referensi modul audio & logika
   const audioCaptureRef = useRef<AudioCapture | null>(null);
-
-  // Sinkronkan penguatan mikrofon secara dinamis saat slider digeser
-  useEffect(() => {
-    audioCaptureRef.current?.setGain(micGain);
-  }, [micGain]);
   const alarmMachineRef = useRef<ReturnType<typeof createAlarmMachine> | null>(
     null
   );
@@ -81,6 +148,95 @@ export default function Home() {
   const alarmPlayerRef = useRef<ReturnType<typeof createAlarmPlayer> | null>(
     null
   );
+  const eventTrackerRef = useRef<ReturnType<typeof createEventTracker> | null>(
+    null
+  );
+  const currentSettingsRef = useRef<DashboardSettings>(DEFAULT_SETTINGS);
+  const initialSettingsPromiseRef = useRef<Promise<void> | null>(null);
+  const lifecycleVersionRef = useRef(0);
+
+  if (eventTrackerRef.current === null) {
+    eventTrackerRef.current = createEventTracker({
+      create: createEvent,
+      update: updateEvent,
+    });
+  }
+
+  const applySettings = useCallback((serverSettings: GlobalSettings) => {
+    const nextSettings = toDashboardSettings(serverSettings);
+    if (
+      !Object.values(nextSettings).every(Number.isFinite) ||
+      nextSettings.threshold1 < 10 ||
+      nextSettings.threshold2 > 100 ||
+      nextSettings.threshold2 <= nextSettings.threshold1
+    ) {
+      throw new Error("Pengaturan server tidak valid.");
+    }
+    if (sameSettings(currentSettingsRef.current, nextSettings)) return;
+
+    if (alarmMachineRef.current) {
+      eventTrackerRef.current?.close();
+      alarmMachineRef.current = makeAlarmMachine(nextSettings);
+    }
+    currentSettingsRef.current = nextSettings;
+    setThreshold1(nextSettings.threshold1);
+    setThreshold2(nextSettings.threshold2);
+    setCalmHoldSeconds(nextSettings.calmHoldSeconds);
+    setConfirmDelaySeconds(nextSettings.confirmDelaySeconds);
+    setAlarmRepeatSeconds(nextSettings.alarmRepeatSeconds);
+    setMicGain(nextSettings.micGain);
+  }, []);
+
+  // Sinkronkan penguatan mikrofon saat pengaturan server berubah.
+  useEffect(() => {
+    audioCaptureRef.current?.setGain(micGain);
+  }, [micGain]);
+
+  // Ambil pengaturan sebelum alarm machine pertama dibuat, lalu cek berkala.
+  useEffect(() => {
+    const lifecycleVersion = ++lifecycleVersionRef.current;
+    let disposed = false;
+    let requestInFlight = false;
+    let finishInitialLoad: () => void = () => undefined;
+    const initialLoad = new Promise<void>((resolve) => {
+      finishInitialLoad = resolve;
+    });
+    initialSettingsPromiseRef.current = initialLoad;
+
+    const refreshSettings = async (): Promise<void> => {
+      if (disposed || requestInFlight) return;
+      requestInFlight = true;
+      try {
+        const serverSettings = await getSettingsWithTimeout();
+        if (!disposed) applySettings(serverSettings);
+      } catch (settingsError) {
+        if (!disposed) {
+          console.warn("Pengaturan server tidak tersedia. Memakai nilai cadangan.", settingsError);
+        }
+      } finally {
+        requestInFlight = false;
+        finishInitialLoad();
+      }
+    };
+
+    void refreshSettings();
+    const intervalId = setInterval(
+      () => void refreshSettings(),
+      SETTINGS_POLL_INTERVAL_MS
+    );
+
+    return () => {
+      disposed = true;
+      clearInterval(intervalId);
+      if (lifecycleVersionRef.current === lifecycleVersion) {
+        lifecycleVersionRef.current += 1;
+      }
+      finishInitialLoad();
+      eventTrackerRef.current?.close();
+      audioCaptureRef.current?.stop();
+      audioCaptureRef.current = null;
+    };
+  }, [applySettings]);
 
   // Monitor tab visibility
   useEffect(() => {
@@ -93,45 +249,31 @@ export default function Home() {
     };
   }, []);
 
-  // Update alarm machine ketika konfigurasi berubah
-  useEffect(() => {
-    if (alarmMachineRef.current) {
-      alarmMachineRef.current = createAlarmMachine({
-        threshold1,
-        threshold2,
-        calmHoldMs: calmHoldSeconds * 1000,
-        jumpToAlarm2: JUMP_TO_ALARM_2,
-        confirmDelayMs: confirmDelaySeconds * 1000,
-        repeatIntervalMs: alarmRepeatSeconds * 1000,
-      });
-    }
-  }, [threshold1, threshold2, calmHoldSeconds, confirmDelaySeconds, alarmRepeatSeconds]);
-
   // Mulai pemantauan audio otomatis
   const handleStart = useCallback(async () => {
     if (audioCaptureRef.current?.isActive()) return;
+    const lifecycleVersion = lifecycleVersionRef.current;
 
     setError(null);
     setModelNoisyDetected(false);
+    let capture: AudioCapture | null = null;
 
     try {
+      await initialSettingsPromiseRef.current;
+      if (lifecycleVersion !== lifecycleVersionRef.current) return;
+      if (audioCaptureRef.current?.isActive()) return;
+
+      const activeSettings = currentSettingsRef.current;
       if (!alarmPlayerRef.current) {
         alarmPlayerRef.current = createAlarmPlayer();
         alarmPlayerRef.current.init();
       }
 
-      alarmMachineRef.current = createAlarmMachine({
-        threshold1,
-        threshold2,
-        calmHoldMs: calmHoldSeconds * 1000,
-        jumpToAlarm2: JUMP_TO_ALARM_2,
-        confirmDelayMs: confirmDelaySeconds * 1000,
-        repeatIntervalMs: alarmRepeatSeconds * 1000,
-      });
+      alarmMachineRef.current = makeAlarmMachine(activeSettings);
 
       smootherRef.current = createSmoother(SMOOTHING_WINDOW);
 
-      const capture = createAudioCapture({
+      capture = createAudioCapture({
         onAnalyser: (node) => {
           setAnalyser(node);
         },
@@ -141,7 +283,19 @@ export default function Home() {
 
           const newScore = smootherRef.current.push(result.noise_probability);
           setModelNoisyDetected(result.label === "berisik");
-          const step = alarmMachineRef.current.step(newScore, Date.now());
+          const predictionAt = Date.now();
+          const step = alarmMachineRef.current.step(newScore, predictionAt);
+          const settingsAtPrediction = currentSettingsRef.current;
+          eventTrackerRef.current?.step(
+            {
+              score: newScore,
+              state: step.state,
+              play: step.play,
+              rms_dbfs: result.rms_dbfs,
+              at: predictionAt,
+            },
+            settingsAtPrediction
+          );
 
           setScore(newScore);
           setAlarmState(step.state);
@@ -158,7 +312,10 @@ export default function Home() {
               {
                 time: timeStr,
                 type: playedAlarm,
-                threshold: playedAlarm === "alarm1" ? threshold1 : threshold2,
+                threshold:
+                  playedAlarm === "alarm1"
+                    ? settingsAtPrediction.threshold1
+                    : settingsAtPrediction.threshold2,
                 score: newScore,
               },
               ...prev.slice(0, 19),
@@ -166,6 +323,7 @@ export default function Home() {
           }
         },
         onError: (err) => {
+          if (lifecycleVersion !== lifecycleVersionRef.current) return;
           console.error("Audio capture/predict error:", err);
           if (err instanceof ApiError && err.kind === "network") {
             setError(
@@ -181,12 +339,22 @@ export default function Home() {
           }
           setError("Server klasifikasi belum merespons. Memeriksa koneksi lagi...");
         },
-      }, micGain);
+      }, activeSettings.micGain);
 
       audioCaptureRef.current = capture;
       await capture.start();
+      if (lifecycleVersion !== lifecycleVersionRef.current) {
+        capture.stop();
+        if (audioCaptureRef.current === capture) audioCaptureRef.current = null;
+        return;
+      }
       setIsActive(true);
     } catch (err: unknown) {
+      if (capture) {
+        capture.stop();
+        if (audioCaptureRef.current === capture) audioCaptureRef.current = null;
+      }
+      if (lifecycleVersion !== lifecycleVersionRef.current) return;
       console.warn("Mencoba memulai mikrofon otomatis:", err);
       const errObj = err as { name?: string; message?: string };
       if (
@@ -205,7 +373,7 @@ export default function Home() {
         );
       }
     }
-  }, [threshold1, threshold2, calmHoldSeconds, confirmDelaySeconds, alarmRepeatSeconds, micGain]);
+  }, []);
 
   // Otomatis aktif saat halaman dimuat
   useEffect(() => {
@@ -250,16 +418,6 @@ export default function Home() {
     }
   }, [isTestingAlarm]);
 
-  // Kembalikan default pengaturan
-  const handleResetDefaults = useCallback(() => {
-    setThreshold1(DEFAULT_THRESHOLD_1);
-    setThreshold2(DEFAULT_THRESHOLD_2);
-    setCalmHoldSeconds(DEFAULT_CALM_HOLD_SECONDS);
-    setConfirmDelaySeconds(DEFAULT_CONFIRM_DELAY_SECONDS);
-    setAlarmRepeatSeconds(DEFAULT_ALARM_REPEAT_SECONDS);
-    setMicGain(DEFAULT_MIC_GAIN);
-  }, []);
-
   return (
     <>
       {/* GSAP SPLASH SCREEN INTERAKTIF (Hanya tampil satu kali) */}
@@ -288,7 +446,7 @@ export default function Home() {
           direction="diagonal"
           lineColor="rgba(186, 215, 247, 0.07)"
           hoverColor="#98c0ef"
-          hoverFillColor="#663af3"
+          hoverFillColor="#98c0ef"
           fillOpacity={0.14}
           cellSize={44}
           speed={0.35}
@@ -345,7 +503,7 @@ export default function Home() {
                   inset: "4px",
                   borderRadius: "50%",
                   background:
-                    "radial-gradient(circle, rgba(152, 192, 239, 0.4) 0%, rgba(102, 58, 243, 0.2) 60%, transparent 80%)",
+                    "radial-gradient(circle, rgba(152, 192, 239, 0.4) 0%, rgba(152, 192, 239, 0.2) 60%, transparent 80%)",
                   filter: "blur(8px)",
                   zIndex: 0,
                 }}
@@ -724,13 +882,6 @@ export default function Home() {
           confirmDelaySeconds={confirmDelaySeconds}
           alarmRepeatSeconds={alarmRepeatSeconds}
           micGain={micGain}
-          onThreshold1Change={setThreshold1}
-          onThreshold2Change={setThreshold2}
-          onCalmHoldChange={setCalmHoldSeconds}
-          onConfirmDelayChange={setConfirmDelaySeconds}
-          onAlarmRepeatChange={setAlarmRepeatSeconds}
-          onMicGainChange={setMicGain}
-          onResetDefaults={handleResetDefaults}
         />
       </div>
     </>

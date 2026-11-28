@@ -1,5 +1,6 @@
 """Server API FastAPI untuk SilentGuard Lab."""
 
+import math
 import os
 import time
 from contextlib import asynccontextmanager
@@ -8,6 +9,8 @@ import numpy as np
 from fastapi import FastAPI, Header, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 
+import admin_routes
+import db
 import inference
 
 # Konfigurasi CORS dari environment variable
@@ -17,7 +20,10 @@ ALLOWED_ORIGINS: List[str] = [origin.strip() for origin in _env_origins.split(",
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Memuat model ke memori sebelum menerima request pertama."""
+    """Menyiapkan database, admin awal, lalu memuat model ke memori."""
+    db.init_db()
+    db.mark_interrupted_events(only_stale=False)
+    db.ensure_initial_admin()
     try:
         inference.load_model()
         print("[SilentGuard Lab] Model klasifikasi berhasil dimuat ke memori.")
@@ -41,6 +47,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(admin_routes.router)
+admin_routes.install_exception_handlers(app)
 
 
 @app.get("/")
@@ -84,6 +93,20 @@ def health():
         "sample_rate": info["sample_rate"],
         "classes": info["classes"],
     }
+
+
+def compute_rms_dbfs(samples: np.ndarray) -> float:
+    """Menghitung RMS dBFS dari sampel yang sudah dikenai gain mikrofon.
+
+    Nilai gain mikrofon diterapkan di browser sebelum audio dikirim. Rumus ini
+    memakai sampel setelah clip agar konsisten dengan input model.
+    """
+
+    if samples.size == 0:
+        return -120.0
+    mean_square = float(np.mean(np.square(samples.astype(np.float64))))
+    rms = float(np.sqrt(mean_square))
+    return round(20.0 * math.log10(max(rms, 1e-6)), 2)
 
 
 @app.post("/predict")
@@ -176,6 +199,7 @@ async def predict(
         float32_samples = int16_samples.astype(np.float32) / 32768.0
 
     # 5. Jalankan inferensi (audio tidak pernah disimpan ke disk atau dicatat ke log)
+    rms_dbfs = compute_rms_dbfs(float32_samples)
     try:
         noise_prob, label = inference.predict_noise_probability(float32_samples, sample_rate=sr_val)
     except Exception as exc:
@@ -190,4 +214,5 @@ async def predict(
         "noise_probability": round(noise_prob, 4),
         "label": label,
         "processing_ms": elapsed_ms,
+        "rms_dbfs": rms_dbfs,
     }

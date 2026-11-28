@@ -93,8 +93,10 @@ Audio-clasification/
 │   ├── app/                           # Routing & halaman dashboard utama
 │   │   ├── globals.css                # Sistem desain AuthKit (midnight canvas, frosted glass)
 │   │   ├── layout.tsx                 # Tipografi Untitled Sans, aeonikPro, dotDigital
-│   │   └── page.tsx                   # Dashboard pemantauan otomatis (always-on)
+│   │   ├── page.tsx                   # Dashboard pemantauan otomatis (always-on)
+│   │   └── admin/                     # Login, ringkasan, pengaturan, riwayat, dan ekspor
 │   ├── components/                    # Komponen UI
+│   │   ├── admin/                     # Rail, badge, tabel, formulir, dan dialog admin
 │   │   ├── Waveform.tsx               # Visualisasi gelombang audio real-time
 │   │   ├── NoiseMeter.tsx             # Meter persentase kebisingan
 │   │   ├── StatusCard.tsx             # Kartu informasi status
@@ -107,6 +109,9 @@ Audio-clasification/
 │   ├── lib/                           # Logika inti
 │   │   ├── audio-capture.ts           # AudioWorklet, mikrofon, buffer PCM
 │   │   ├── api.ts                     # Pemanggilan endpoint /predict
+│   │   ├── admin-api.ts               # Klien API admin dengan cookie sesi same-origin
+│   │   ├── admin-nav.ts               # Menu panel admin
+│   │   ├── admin-format.ts            # Format angka dan kolom riwayat
 │   │   ├── alarm-machine.ts           # State machine logika alarm
 │   │   ├── alarm-machine.test.ts      # Unit test alarm (8 skenario)
 │   │   ├── alarm-player.ts            # Pemutar audio alarm
@@ -116,6 +121,9 @@ Audio-clasification/
 │
 ├── backend/                           # Layanan Backend FastAPI
 │   ├── main.py                        # Server FastAPI & CORS middleware
+│   ├── admin_routes.py                # Login, pengaturan, riwayat, dan ekspor CSV
+│   ├── db.py                          # SQLite: akun, sesi, pengaturan, dan kejadian
+│   ├── security.py                    # Hash kata sandi, sesi, dan token kejadian
 │   ├── inference.py                   # Pipeline inferensi ensemble (load model saat startup)
 │   ├── features.py                    # Ekstraksi fitur Model 3.0 (107 fitur akustik & rasio dinamis)
 │   ├── models/                         # Salinan aktif model3.0/MODEL_KLASIFIKASIV3-0.joblib
@@ -261,13 +269,17 @@ Pemantauan audio akan **otomatis aktif** seketika halaman selesai memuat splash 
 
 **Frontend** (`frontend/.env.local`):
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:8000
+NEXT_PUBLIC_API_URL=/api
+API_INTERNAL_URL=http://localhost:8000
 ```
 
 **Backend** (variabel lingkungan):
 ```env
-ALLOWED_ORIGINS=http://localhost:3000
-MODEL_DIR=./backend/models
+MODEL_DIR=./models
+DB_PATH=./data/silentguard.db
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=
+LAB_UTC_OFFSET_HOURS=7
 ```
 Artefak sumber Model 3.0 berada di `model3.0/MODEL_KLASIFIKASIV3-0.joblib`; salinan aktif backend berada di `backend/models/MODEL_KLASIFIKASIV3-0.joblib`. Keduanya harus tetap identik. Docker menyalin artefak backend tersebut ke `/app/models/`.
 
@@ -311,15 +323,34 @@ Artefak sumber Model 3.0 berada di `model3.0/MODEL_KLASIFIKASIV3-0.joblib`; sali
 
 ---
 
+Rewrite Next.js meneruskan request /api ke FastAPI dengan origin yang sama, jadi CORS tidak memerlukan kredensial. DB_PATH menunjuk database lokal. ADMIN_USERNAME dan ADMIN_PASSWORD membuat admin saat startup pertama jika database belum memiliki admin. Backend tidak membuat akun bila ADMIN_PASSWORD kosong. Offset 7 berarti WIB, 8 WITA, dan 9 WIT.
+
+### Endpoint panel admin
+
+| Metode | Endpoint | Kegunaan |
+|---|---|---|
+| POST | /auth/login | Masuk dan membuat cookie sesi HttpOnly |
+| GET | /auth/me | Memeriksa sesi admin |
+| POST | /auth/logout | Mengakhiri sesi |
+| GET | /settings | Membaca pengaturan global |
+| PUT | /settings | Menyimpan pengaturan (admin) |
+| POST | /settings/reset | Mengembalikan pengaturan bawaan (admin) |
+| GET | /admin/events | Riwayat dengan filter tanggal, level, status, dan pagination |
+| GET | /admin/events/export | Unduh CSV sesuai filter dan format |
+
+Panel admin tersedia di /admin. Login awal dibuat dari ADMIN_USERNAME dan ADMIN_PASSWORD saat backend pertama kali memulai dengan database kosong.
+
 ## 8. Deploy dengan Docker ke Server Lab
 
 Docker Compose menjalankan dashboard Next.js dan API FastAPI sebagai dua container. Buka `http://localhost:8007` setelah menjalankan:
 
 ```bash
-docker compose up --build
+docker compose up --build --detach
 ```
 
-Untuk deploy ke server lab, ikuti [DEPLOY_DOCKER.md](DEPLOY_DOCKER.md). Deploy dilakukan manual dari server setelah perubahan di-push ke GitHub. Untuk akses mikrofon dari komputer lain, server perlu HTTPS.
+Dashboard tersedia di http://localhost:8007 dan panel admin di /admin. Riwayat, pengaturan, sesi, dan akun tersimpan dalam volume silentguard-data yang dipasang di /app/data. Menghapus atau membangun ulang container tidak menghapus volume itu. Jangan gunakan docker compose down --volumes saat ingin mempertahankan database.
+
+Untuk cadangan data, lihat [DEPLOY_DOCKER.md](DEPLOY_DOCKER.md). Untuk mengganti kata sandi admin, ikuti [PANDUAN_RESET_PASSWORD.md](PANDUAN_RESET_PASSWORD.md). Untuk akses mikrofon dari komputer lain, server perlu HTTPS.
 
 ---
 

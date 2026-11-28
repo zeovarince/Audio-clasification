@@ -10,7 +10,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Non-root user for security (Hugging Face / Render / Railway compliant)
-RUN useradd -m -u 1000 user
+RUN useradd -m -u 1000 user \
+    && mkdir -p /app/data \
+    && chown user:user /app/data
 USER user
 ENV PATH="/home/user/.local/bin:$PATH"
 WORKDIR /app
@@ -20,12 +22,13 @@ COPY --chown=user backend/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy backend source and the sole active model artifact.
-COPY --chown=user backend/main.py backend/inference.py backend/features.py ./
+COPY --chown=user backend/main.py backend/inference.py backend/features.py backend/admin_routes.py backend/db.py backend/security.py ./
 COPY --chown=user backend/models/MODEL_KLASIFIKASIV3-0.joblib ./models/MODEL_KLASIFIKASIV3-0.joblib
 COPY --chown=user backend/models/MODEL_KLASIFIKASIV3-0.pkl ./models/MODEL_KLASIFIKASIV3-0.pkl
 
 ENV PORT=8000 \
     MODEL_DIR=/app/models \
+    DB_PATH=/app/data/silentguard.db \
     NUMBA_CACHE_DIR=/tmp/numba_cache
 EXPOSE 8000
 

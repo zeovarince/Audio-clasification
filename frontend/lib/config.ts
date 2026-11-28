@@ -5,7 +5,7 @@
 
 /** URL backend FastAPI */
 export const API_URL =
-  (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(
+  (process.env.NEXT_PUBLIC_API_URL ?? "/api").replace(
     /\/+$/,
     ""
   );
@@ -46,3 +46,9 @@ export const DEFAULT_MIC_GAIN = 2.5;
 
 /** Batas maksimum sensitivitas / penguatan gain mikrofon (pengali) */
 export const MAX_MIC_GAIN = 5.0;
+
+/** Interval untuk mengambil ulang pengaturan global dari server (ms). */
+export const SETTINGS_POLL_INTERVAL_MS = 30_000;
+
+/** Interval pembaruan kejadian keramaian ke server (ms). */
+export const EVENT_UPDATE_INTERVAL_MS = 5_000;

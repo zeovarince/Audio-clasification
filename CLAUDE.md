@@ -2,17 +2,20 @@
 
 ## Tentang proyek
 
-SilentGuard Lab adalah web app pemantau kebisingan lab. Mikrofon di browser menangkap suara, backend Python mengklasifikasikannya memakai Model 4.0 (112 fitur, akurasi holdout 97.56%), dan sistem membunyikan alarm pada ambang skor 60% dan 80%. Dashboard menampilkan waveform dan persentase keramaian secara real-time.
+SilentGuard Lab adalah web app pemantau kebisingan lab. Mikrofon di browser menangkap suara, backend Python mengklasifikasikannya memakai Model 3.0 (ensemble 107 fitur), dan sistem membunyikan alarm pada ambang skor yang dapat diatur admin. Dashboard menampilkan waveform dan persentase keramaian secara real-time.
 
 ## Struktur folder
 
-- `frontend/`: aplikasi Next.js (App Router, TypeScript, Tailwind CSS v4)
-- `backend/`: FastAPI, Uvicorn, scikit-learn, joblib, numpy, librosa
-- `backend/models/`: artefak Model 4.0 yang dipakai backend secara default. Model lama di `model2.0/` hanya untuk eksperimen pembanding.
+- `frontend/`: aplikasi Next.js (App Router, TypeScript, Tailwind CSS v4); panel admin berada di `app/admin/` dan komponennya di `components/admin/`
+- `backend/`: FastAPI, Uvicorn, scikit-learn, joblib, numpy, librosa; endpoint admin berada di `backend/admin_routes.py`
+- `backend/db.py` dan `backend/security.py`: SQLite serta hash kata sandi, sesi, dan token kejadian
+- `backend/models/`: artefak Model 3.0 aktif. Artefak model lama tetap dipakai hanya untuk eksperimen pembanding.
 - `docs/`: dokumen spesifikasi
 - `alrm/`: file audio alarm sumber (`alarm60%.mp3`, `alarm80%.mp3`)
 
 ## Baca dulu sebelum mengerjakan apa pun
+
+Panel admin berada di frontend/app/admin dan frontend/components/admin. Endpoint autentikasi, pengaturan, riwayat, dan ekspor CSV berada di backend/admin_routes.py. backend/db.py dan backend/security.py mengatur SQLite serta keamanan token. Container menyimpan database di /app/data/silentguard.db dalam volume silentguard-data.
 
 1. `docs/PRD.md`: apa yang dibangun dan batasannya
 2. `docs/ALARM_LOGIC.md`: kapan alarm berbunyi (sumber kebenaran)
@@ -63,6 +66,9 @@ pytest               # termasuk uji paritas model
 - Jangan memakai tanda pisah em dash di teks antarmuka maupun di prompt. Hindari frasa klise ala teks otomatis.
 - Status tidak boleh hanya dibedakan lewat warna; selalu sertakan ikon dan teks.
 - Hormati `prefers-reduced-motion`.
+
+Riwayat bunyi alarm di dashboard hanya hidup selama sesi. Riwayat kejadian keramaian berbeda dan disimpan persisten di SQLite.
+
 
 ## Cara bekerja
 
