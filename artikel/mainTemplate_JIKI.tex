@@ -1,6 +1,6 @@
 \documentclass[conference, compsoc, twoside]{IEEEtran}
 
-% \textit{\textbf{ CITATION & GRAPHICS PACKAGES }}
+% CITATION & GRAPHICS PACKAGES
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[labelsep=period,labelfont=bf,justification=justified,font=small]{caption}
 \usepackage{balance}
@@ -11,7 +11,7 @@
 \usepackage[indonesian,english]{babel}
 \usepackage{url}
 
-% \textit{\textbf{ CODE LISTING PACKAGES }}
+% CODE LISTING PACKAGES
 \usepackage{listings}
 \usepackage{inconsolata}
 \lstset{
@@ -19,14 +19,14 @@
 }
 \captionsetup[lstlisting]{font={small}, labelfont={bf}}
 
-% \textit{\textbf{ FOOTNOTE PACKAGE }}
+% FOOTNOTE PACKAGE
 \usepackage[bottom]{footmisc}
 \setlength{\footnotemargin}{0.3em}
 
-% \textit{\textbf{ MARGIN }}
+% MARGIN
 \usepackage[top=3cm,bottom=3cm,left=3cm,right=3cm]{geometry}
 
-% \textit{\textbf{ HEADER & PAGE NUMBERING }}
+% HEADER & PAGE NUMBERING
 \usepackage{fancyhdr}
 \setlength{\headheight}{22pt}
 \pagestyle{fancy}
@@ -44,7 +44,7 @@
 \fancyhead[LO]{\textit{Risydan et al., Klasifikasi Kebisingan Laboratorium Real-Time Berbasis Fitur MFCC dan Spektral}}
 \fancyhead[RO]{\thepage}
 
-% \textit{\textbf{ HYPERREF & URL LINE BREAKS }}
+% HYPERREF & URL LINE BREAKS
 \usepackage{hyperref}
 \renewcommand{\UrlBreaks}{\do\-}
 
@@ -61,11 +61,9 @@
 
 \title{Klasifikasi Kebisingan Laboratorium Real-Time Berbasis Fitur MFCC dan Spektral dengan Soft Voting Ensemble SVM, LightGBM, dan Extra Trees}
 
-\author{\IEEEauthorblockN{A. Choiril Anwar EL-Asfihani Risydan\textsuperscript{1}, M. Hendrik Purwanto\textsuperscript{1}, and Rifqi Fairurrafi\textsuperscript{1}\\\\}
-	\IEEEauthorblockA{
-		\normalfont \textsuperscript{1} Program Studi Teknik Informatika, Fakultas Teknik, Universitas Trunojoyo Madura, Bangkalan, Indonesia\\\\
-		\textit{Email: \{240411100098, 240411100, 240411100201\}@student.trunojoyo.ac.id}
-	} \\
+\author{\IEEEauthorblockN{A. Choiril Anwar EL-Asfihani Risydan\textsuperscript{1}, M. Hendrik Purwanto\textsuperscript{1}, and Rifqi Fairurrafi\textsuperscript{1}}
+	\IEEEauthorblockA{\normalfont \textsuperscript{1} Program Studi Teknik Informatika, Fakultas Teknik, Universitas Trunojoyo Madura, Bangkalan, Indonesia\\
+	\textit{Email: \{240411100098, 240411100118, 240411100201\}@student.trunojoyo.ac.id}}
 }
 
 \twocolumn[
@@ -73,24 +71,25 @@
 {\csname @twocolumnfalse\endcsname 
 	\renewcommand{\abstractname}{Abstract}
 	\begin{abstract}
+		\noindent\normalfont 
+		Excessive noise in academic laboratories disrupts student concentration, practicum activities, and communication. This paper presents an experimental progression and real-time web implementation of SilentGuard Lab for binary classification of noisy (\textit{berisik}) and quiet (\textit{non-berisik}) laboratory audio. Three iterative modeling stages were investigated. Model~1 applied strict data cleaning by removing 32 duplicate and label-conflicting recordings from 201 samples (leaving 169 files) with 100 MFCC and spectral features using a single RBF Support Vector Machine (SVM), achieving 91.18\% holdout accuracy. Model~2 retained all 201 recordings without data cleaning and applied \textit{SelectKBest} ($k=60$) feature selection, improving holdout accuracy to 92.68\%. Model~3 expanded the representation to 107 features by incorporating volume-invariant dynamic ratios and combined tuned RBF SVM (weight 0.50), LightGBM (weight 0.30), and Extra Trees (weight 0.20) via a Soft Voting Ensemble, reaching 97.50\% holdout accuracy (39/40 correct), 1.000 noisy precision, and 95.00\% $\pm$ 1.58\% 5-fold cross-validation accuracy. Model~3 was deployed into a web-based real-time monitoring interface with authenticated admin governance, dynamic audio threshold and microphone gain tuning, and automated crowd-event logging with CSV export.
+		\vspace{0.4em}
+
 		\noindent
-		\normalfont 
-		Excessive noise in academic laboratories disrupts concentration, practicum activities, and communication. This paper presents an experimental progression and real-time web implementation of SilentGuard Lab for binary classification of noisy (\textit{berisik}) and quiet (\textit{non-berisik}) laboratory audio. Three iterative modeling stages were investigated. Model~1 applied strict data cleaning by removing 32 duplicate and label-conflicting recordings from 201 samples (leaving 169 files) with 100 MFCC and spectral features using a single RBF Support Vector Machine (SVM), achieving 91.18\% holdout accuracy. Model~2 retained all 201 recordings without data cleaning and applied \textit{SelectKBest} ($k=60$) feature selection, improving holdout accuracy to 92.68\%. Model~3 expanded the representation to 107 features by adding volume-invariant dynamic ratio descriptors on a balanced 200-file dataset and combined tuned RBF SVM (weight 0.50), LightGBM (weight 0.30), and Extra Trees (weight 0.20) via a Soft Voting Ensemble with per-estimator \textit{SelectKBest} selection, reaching 97.50\% holdout accuracy (39/40 correct), 1.000 noisy precision, and 95.00\% $\pm$ 1.58\% 5-fold cross-validation accuracy. Model~3 was then deployed into a web-based real-time monitoring interface featuring authenticated admin login, dynamic audio threshold and microphone gain configuration, as well as automated crowd-event logging and CSV export for further research.
-		\\\\
-		\noindent
-		\textbf{Keywords}: \textit{noise classification, MFCC, spectral features, soft voting ensemble, real-time monitoring} \\\\
+		\textbf{Keywords}: \textit{noise classification, MFCC, spectral features, soft voting ensemble, real-time monitoring}
 	\end{abstract}
 	
 	\renewcommand{\abstractname}{Abstrak}
 	\begin{abstract}
+		\noindent\normalfont 
+		Kebisingan berlebih di laboratorium akademik mengganggu konsentrasi mahasiswa, kelancaran praktikum, dan komunikasi. Artikel ini memaparkan tahapan eksperimen bertingkat serta implementasi sistem web \textit{real-time} SilentGuard Lab untuk mengklasifikasikan kondisi ruangan berisik dan non-berisik. Tiga tahap pemodelan diuji secara sistematis. Model~1 menerapkan pembersihan data ketat dengan membuang 32 rekaman duplikat dan konflik label dari 201 sampel (tersisa 169 file) menggunakan 100 fitur MFCC dan spektral dengan \textit{Support Vector Machine} (SVM) RBF tunggal, menghasilkan akurasi \textit{holdout} 91,18\%. Model~2 mempertahankan seluruh 201 rekaman tanpa pembersihan data dan menerapkan seleksi fitur \textit{SelectKBest} ($k=60$), meningkatkan akurasi menjadi 92,68\%. Model~3 memperluas representasi menjadi 107 fitur dengan menambahkan rasio dinamis invarian-volume pada dataset seimbang 200 file serta menggabungkan SVM RBF teroptimasi (bobot 0,50), LightGBM (bobot 0,30), dan Extra Trees (bobot 0,20) melalui \textit{Soft Voting Ensemble}, hingga mencapai akurasi \textit{holdout} 97,50\% (39/40 benar), presisi berisik 1,000, dan akurasi 5-\textit{fold} CV 95,00\% $\pm$ 1,58\%. Model~3 diintegrasikan ke antarmuka web \textit{real-time} yang dilengkapi login admin, pengaturan parameter suara dan ambang alarm, serta perekaman dan ekspor CSV riwayat kejadian keramaian.
+		\vspace{0.4em}
+
 		\noindent
-		\normalfont 
-		Kebisingan berlebih di laboratorium akademik dapat mengganggu konsentrasi, kelancaran praktikum, dan komunikasi. Artikel ini memaparkan tahapan eksperimen bertingkat serta implementasi sistem web \textit{real-time} SilentGuard Lab untuk mengklasifikasikan kondisi ruangan berisik dan non-berisik. Tiga tahap pemodelan diuji secara sistematis. Model~1 menerapkan pembersihan data ketat dengan membuang 32 rekaman duplikat dan konflik label dari 201 sampel (tersisa 169 file) menggunakan 100 fitur MFCC dan spektral dengan \textit{Support Vector Machine} (SVM) RBF tunggal, menghasilkan akurasi \textit{holdout} 91,18\%. Model~2 mempertahankan seluruh 201 rekaman tanpa pembersihan data dan menerapkan seleksi fitur \textit{SelectKBest} ($k=60$), sehingga akurasi meningkat menjadi 92,68\%. Model~3 memperluas representasi menjadi 107 fitur dengan menambahkan fitur rasio dinamis invarian-volume pada dataset seimbang 200 file serta menggabungkan SVM RBF teroptimasi (bobot 0,50), LightGBM (bobot 0,30), dan Extra Trees (bobot 0,20) melalui \textit{Soft Voting Ensemble} dengan seleksi fitur internal, hingga mencapai akurasi \textit{holdout} 97,50\% (39/40 benar), presisi kelas berisik 1,000, dan akurasi validasi silang 5-\textit{fold} 95,00\% $\pm$ 1,58\%. Model~3 selanjutnya diintegrasikan ke antarmuka web \textit{real-time} yang dilengkapi login admin, pengaturan parameter suara dan ambang alarm, serta perekaman dan ekspor CSV riwayat kejadian keramaian untuk penelitian lanjutan.
-		\\\\
-		\noindent
-		\textbf{Kata Kunci}: \textit{klasifikasi kebisingan, MFCC, fitur spektral, soft voting ensemble, pemantauan real-time} \\\\
+		\textbf{Kata Kunci}: \textit{klasifikasi kebisingan, MFCC, fitur spektral, soft voting ensemble, pemantauan real-time}
 	\end{abstract}
 }
+\vspace{0.6em}
 ]
 
 \IEEEpeerreviewmaketitle
@@ -108,14 +107,14 @@ Artikel ini menceritakan secara runtut perjalanan eksperimen dari tiga generasi 
 
 \section{Metodologi Eksperimen dan Sistem}
 
-Seluruh eksperimen mengikuti kerangka kerja CRISP-DM dengan penyeragaman sinyal audio ke format mono \textit{float32} pada laju sampel $f_s = 22.050\text{ Hz}$. Transformasi waktu-frekuensi dilakukan menggunakan \textit{Short-Time Fourier Transform} (STFT) dengan $N_{\text{FFT}} = 2048$ dan \textit{hop length} 512 sampel melalui pustaka \texttt{librosa} \cite{librosa_spectral,librosa_src}. Untuk mengukur energi sinyal per \textit{frame} dengan $N$ sampel amplitudo $x_i$, dihitung nilai \textit{Root Mean Square} (RMS) beserta konversinya ke skala desibel ($L_{\mathrm{dB}}$) pada Persamaan \eqref{eq:rmsdb}, dengan $A_{\mathrm{ref}}=1$ dan $\varepsilon=10^{-10}$.
+Seluruh eksperimen mengikuti kerangka kerja CRISP-DM \cite{wirth2000crisp} dengan penyeragaman sinyal audio ke format mono \textit{float32} pada laju sampel $f_s = 22.050\text{ Hz}$. Transformasi waktu-frekuensi dilakukan menggunakan \textit{Short-Time Fourier Transform} (STFT) dengan $N_{\text{FFT}} = 2048$ dan \textit{hop length} 512 sampel melalui pustaka \texttt{librosa} \cite{mcfee2015librosa,librosa_spectral,librosa_src}. Untuk mengukur energi sinyal per \textit{frame} dengan $N$ sampel amplitudo $x_i$, dihitung nilai \textit{Root Mean Square} (RMS) beserta konversinya ke skala desibel ($L_{\mathrm{dB}}$) pada Persamaan \eqref{eq:rmsdb}, dengan $A_{\mathrm{ref}}=1$ dan $\varepsilon=10^{-10}$.
 
 \begin{equation}
 \operatorname{RMS} = \sqrt{\frac{1}{N}\sum_{i=1}^{N} x_i^2}, \quad L_{\mathrm{dB}} = 20 \log_{10}\left(\frac{\operatorname{RMS} + \varepsilon}{A_{\mathrm{ref}}}\right)
 \label{eq:rmsdb}
 \end{equation}
 
-Sebanyak 20\% \textit{frame} dengan nilai $L_{\mathrm{dB}}$ terendah ditetapkan sebagai \textit{quiet-frame} untuk merepresentasikan lantai derau (\textit{noise floor}). Dari distribusi energi antar-\textit{frame} pada persentil ke-5 ($P_5$), ke-10 ($P_{10}$), dan ke-95 ($P_{95}$), dihitung rentang dinamika ($D$) dan estimasi \textit{Signal-to-Noise Ratio} ($\operatorname{SNR}_{\mathrm{est}}$) sebagaimana pada Persamaan \eqref{eq:dyn_snr}.
+Sebanyak 20\% \textit{frame} dengan nilai $L_{\mathrm{dB}}$ terendah ditetapkan sebagai \textit{quiet-frame} untuk merepresentasikan lantai derau (\textit{noise floor}). Dari distribusi energi antar-\textit{frame} pada persentil ke-5 ($P_5$), ke-10 ($P_{10}$), dan ke-95 ($P_{95}$), dihitung rentang dinamika ($D$) dan estimasi \textit{Signal-to-Noise Ratio} ($\operatorname{SNR}_{\mathrm{est}}$) pada Persamaan \eqref{eq:dyn_snr}.
 
 \begin{equation}
 D = P_{95} - P_{5}, \quad \operatorname{SNR}_{\mathrm{est}} = P_{95} - P_{10}
@@ -124,11 +123,11 @@ D = P_{95} - P_{5}, \quad \operatorname{SNR}_{\mathrm{est}} = P_{95} - P_{10}
 
 \subsection{Tahapan Eksperimen Model 1, Model 2, dan Model 3}
 
-Eksperimen dimulai dari \textbf{Model~1} menggunakan dataset awal sebanyak 201 file MP3 (101 berisik, 100 non-berisik). Pada tahap ini dilakukan \textit{data cleaning} ketat dengan mengaudit hash MD5 dan kemiripan spektrogram Mel lintas label. Sebanyak 32 file yang terdeteksi sebagai duplikat identik maupun konflik label dibuang sehingga tersisa 169 file (85 berisik, 84 non-berisik). Setiap audio diekstraksi menjadi 100 fitur yang terdiri atas 10 statistik energi RMS-dB, 15 fitur spektral (\textit{flatness}, \textit{centroid}, ZCR, \textit{bandwidth}, \textit{rolloff} pada rata-rata, standar deviasi, dan \textit{quiet-frame}), 60 fitur dari 20 koefisien MFCC \cite{davis1980,picone1993}, 8 \textit{noise-floor Mel band}, dan 7 fitur \textit{spectral contrast} \cite{jiang2002}. Model~1 memakai \textit{pipeline} tunggal \texttt{StandardScaler} dan SVM RBF \cite{cortes1995,hsu2003} ($C=10$, $\gamma=0{,}03$) tanpa reduksi fitur (\texttt{SelectKBest(k='all')}) pada pembagian data 80:20 (135 latih, 34 uji).
+Eksperimen dimulai dari \textbf{Model~1} menggunakan dataset awal 201 file MP3 (101 berisik, 100 non-berisik). Pada tahap ini dilakukan \textit{data cleaning} ketat dengan mengaudit hash MD5 dan kemiripan spektrogram Mel lintas label. Sebanyak 32 file yang terdeteksi sebagai duplikat identik maupun konflik label dibuang sehingga tersisa 169 file (85 berisik, 84 non-berisik). Setiap audio diekstraksi menjadi 100 fitur yang terdiri atas 10 statistik energi RMS-dB, 15 fitur spektral (\textit{flatness}, \textit{centroid}, ZCR, \textit{bandwidth}, \textit{rolloff} pada rata-rata, standar deviasi, dan \textit{quiet-frame}), 60 fitur dari 20 koefisien MFCC \cite{davis1980,picone1993}, 8 \textit{noise-floor Mel band}, dan 7 fitur \textit{spectral contrast} \cite{jiang2002}. Model~1 memakai \textit{pipeline} tunggal \texttt{StandardScaler} dan SVM RBF \cite{cortes1995,hsu2003} ($C=10$, $\gamma=0{,}03$) tanpa reduksi fitur (\texttt{SelectKBest(k='all')}) pada pembagian data 80:20 (135 latih, 34 uji).
 
 Pada \textbf{Model~2}, dilakukan evaluasi ulang terhadap kebijakan pembersihan data. Karena ukuran dataset audio relatif kecil, pembuangan 32 sampel pada Model~1 justru mengurangi keragaman pola kebisingan alami di laboratorium. Oleh sebab itu, Model~2 tidak melakukan \textit{data cleaning} dan mempertahankan seluruh 201 sampel secara utuh (160 latih, 41 uji). Dengan tetap menggunakan 100 fitur dasar, Model~2 menambahkan proses seleksi fitur \texttt{SelectKBest(f\_classif, k=60)} dan penyetelan ulang parameter SVM RBF ($C=3$, $\gamma=0{,}03$) untuk mengurangi \textit{overfitting} dari fitur yang redundan.
 
-Pada \textbf{Model~3}, eksperimen difokuskan pada pengayaan fitur dan penggabungan beberapa algoritma. Dataset dipertahankan tanpa \textit{data cleaning} dengan komposisi seimbang 200 file (100 berisik, 100 non-berisik; dibagi 80:20 menjadi 160 latih dan 40 uji). Jumlah fitur diperluas menjadi \textbf{107 fitur} dengan menambahkan fitur rasio dinamis invarian-volume serta indikator transien. Deskriptor spektral pada setiap \textit{frame} dengan frekuensi $f_k$ dan daya spektral $p_k$ meliputi \textit{Zero-Crossing Rate} ($\operatorname{ZCR}$), \textit{Spectral Centroid} ($C$), \textit{Spectral Bandwidth} ($B$), \textit{Spectral Flatness} ($F$), serta \textit{Spectral Contrast} yang dirumuskan pada Persamaan \eqref{eq:zcr}--\eqref{eq:contrast}.
+Pada \textbf{Model~3}, eksperimen difokuskan pada pengayaan fitur dan penggabungan beberapa algoritma. Dataset dipertahankan tanpa \textit{data cleaning} dengan komposisi seimbang 200 file (100 berisik, 100 non-berisik; dibagi 80:20 menjadi 160 latih dan 40 uji). Jumlah fitur diperluas menjadi \textbf{107 fitur} dengan menambahkan fitur rasio dinamis invarian-volume serta indikator transien. Deskriptor spektral pada setiap \textit{frame} dengan frekuensi $f_k$ dan daya spektral $p_k$ mencakup \textit{Zero-Crossing Rate} ($\operatorname{ZCR}$), \textit{Spectral Centroid} ($C$), \textit{Spectral Bandwidth} ($B$), \textit{Spectral Flatness} ($F$), serta \textit{Spectral Contrast} pada Persamaan \eqref{eq:zcr}--\eqref{eq:contrast}.
 
 \begin{equation}
 \operatorname{ZCR} = \frac{1}{2(N-1)}\sum_{n=1}^{N-1}\left|\operatorname{sgn}(x_n)-\operatorname{sgn}(x_{n-1})\right|
@@ -145,229 +144,212 @@ F = \frac{\left(\prod_{k=1}^{K} p_k\right)^{1/K}}{\frac{1}{K}\sum_{k=1}^{K} p_k}
 \label{eq:contrast}
 \end{equation}
 
-Untuk mengekstraksi karakteristik timbre sesuai persepsi pendengaran manusia, spektrum daya $E_k$ dipetakan melalui $J=40$ filter Mel $H_{j,k}$, diambil logaritma naturalnya, lalu ditransformasikan dengan \textit{Discrete Cosine Transform} tipe-II (DCT-II) untuk memperoleh 20 koefisien MFCC ($C_n$) pada Persamaan \eqref{eq:mfcc}.
+Untuk mengekstraksi karakteristik timbre sesuai persepsi pendengaran manusia, spektrum daya $E_k$ dipetakan melalui $J=40$ filter Mel $H_{j,k}$, diambil logaritma naturalnya, lalu ditransformasikan dengan DCT-II untuk memperoleh 20 koefisien MFCC ($C_n$) pada Persamaan \eqref{eq:mfcc}.
 
 \begin{equation}
 M_j = \sum_{k=1}^{K} E_k H_{j,k}, \quad C_n = \sum_{j=1}^{J} \ln(M_j) \cos\left[\frac{\pi n}{J}\left(j - \frac{1}{2}\right)\right]
 \label{eq:mfcc}
 \end{equation}
 
-Selain itu, Model~3 menghitung fitur dinamika transien dan rasio pita frekuensi \textit{soundscape} untuk menangkap lonjakan percakapan di atas derau latar, yaitu \textit{Peak-to-Median Ratio} ($P_{\text{peak-to-p50}}$), \textit{Crest Factor}, variabilitas temporal gabungan ($\text{std sum}$), rasio energi pita vokal 300--3400~Hz ($\text{Vocal Ratio}$), dan rasio energi frekuensi tinggi di atas 4000~Hz ($\text{HF Spectral}$) pada Persamaan \eqref{eq:dyn1}--\eqref{eq:dyn2}, dengan $S(f)$ menyatakan magnitudo STFT pada frekuensi $f$.
+Selain itu, Model~3 menambahkan tujuh fitur rasio dinamis invarian-volume (\textit{volume-invariant dynamic ratios}) yang dirancang untuk memisahkan fluktuasi percakapan manusia dari derau stasioner laboratorium (pendingin udara dan dengung server) terlepas dari jarak sumber suara ke mikrofon. Fitur tersebut mencakup rasio rentang dinamika terhadap variabilitas RMS-dB (\textit{dyn\_ratio}), rasio estimasi SNR terhadap rentang dinamika (\textit{snr\_dyn}), kontras frekuensi tinggi terhadap rendah (\textit{hf\_ratio}), rasio \textit{spectral centroid} terhadap \textit{bandwidth} (\textit{cent\_bw}), rasio \textit{rolloff} terhadap \textit{centroid} (\textit{roll\_cent}), interaksi \textit{flatness} dan \textit{centroid} (\textit{flat\_cent}), serta rasio sebaran energi persentil (\textit{p95\_p5}) yang dirumuskan secara terpadu pada Persamaan \eqref{eq:dyn_ratios}, dengan $\varepsilon=10^{-5}$ sebagai konstanta penstabil numerik.
 
 \begin{equation}
-P_{\text{peak-to-p50}} = P_{95} - P_{50}, \quad \operatorname{Crest\ Factor} = \frac{\max(|y|)}{\operatorname{RMS} + 10^{-10}}
-\label{eq:dyn1}
-\end{equation}
-
-\begin{equation}
-\text{std sum} = \sigma_{\mathrm{RMS}} + \frac{\sigma_{\mathrm{Centroid}}}{\mu_{\mathrm{Centroid}} + 10^{-5}}
-\label{eq:stdsum}
-\end{equation}
-
-\begin{equation}
-\text{Vocal Ratio} = \frac{\sum_{f=300\,\mathrm{Hz}}^{3400\,\mathrm{Hz}} |S(f)|^2}{\sum_f |S(f)|^2 + 10^{-10}}, \quad \text{HF Spectral} = \frac{\sum_{f \ge 4000\,\mathrm{Hz}} |S(f)|^2}{\sum_f |S(f)|^2 + 10^{-10}}
-\label{eq:dyn2}
+\begin{aligned}
+\text{dyn\_ratio} &= \frac{D}{\sigma_{\mathrm{RMS\text{-}dB}} + \varepsilon}, \quad \text{snr\_dyn} = \frac{\operatorname{SNR}_{\mathrm{est}}}{D + \varepsilon} \\
+\text{hf\_ratio} &= \sum_{k=5}^{7}\operatorname{contrast}_k - \sum_{k=1}^{2}\operatorname{contrast}_k \\
+\text{cent\_bw} &= \frac{\mu_{C}}{\mu_{B} + \varepsilon}, \quad \text{roll\_cent} = \frac{\mu_{R}}{\mu_{C} + \varepsilon} \\
+\text{flat\_cent} &= \mu_{F} \cdot \mu_{C}, \quad \text{p95\_p5} = \frac{P_{95}}{P_5 - \varepsilon}
+\end{aligned}
+\label{eq:dyn_ratios}
 \end{equation}
 
 Rincian keseluruhan 107 fitur yang dihasilkan pada Model~3 dirangkum pada Table~\ref{tab:features}.
 
-\begin{table}[ht]
+\begin{table}[!t]
 \centering
-	\begin{center}
-		\caption{Rincian 107 Fitur Akustik pada Eksperimen Model 3 \medskip}
-		\label{tab:features}
-		\small
-		\begin{tabular}{ l c p{3.8cm} }
-			\hline
-			Kelompok Fitur & Jumlah & Keterangan \\
-			\hline
-			Energi RMS-dB & 10 & Persentil 5--95, \textit{dynamic range}, estimasi SNR, std RMS \\
-			Spektral per Frame & 15 & Flatness, centroid, ZCR, bandwidth, rolloff (mean, std, quiet) \\
-			MFCC / Timbre & 60 & 20 koefisien MFCC (mean, std, nilai \textit{quiet-frame}) \\
-			Noise-floor Mel & 8 & Rata-rata energi 8 grup Mel band pada 20\% \textit{quiet-frame} \\
-			Spectral Contrast & 7 & Selisih energi puncak dan lembah per sub-band frekuensi \\
-			Rasio Dinamis & 7 & Fitur rasio spektral invarian-volume dan dinamika transien \\
-			\hline
-			\textbf{Total Fitur} & \textbf{107} & \textbf{Input ke seleksi fitur masing-masing estimator} \\
-			\hline
-		\end{tabular}
-	\end{center}
+\caption{Rincian 107 Fitur Akustik pada Eksperimen Model 3 \medskip}
+\label{tab:features}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ l c p{4.2cm} }
+	\hline
+	Kelompok Fitur & Jumlah & Keterangan \\
+	\hline
+	Energi RMS-dB & 10 & Persentil 5--95, \textit{dynamic range}, estimasi SNR, std RMS \\
+	Spektral per Frame & 15 & Flatness, centroid, ZCR, bandwidth, rolloff (mean, std, quiet) \\
+	MFCC / Timbre & 60 & 20 koefisien MFCC (mean, std, nilai \textit{quiet-frame}) \\
+	Noise-floor Mel & 8 & Rata-rata energi 8 grup Mel band pada 20\% \textit{quiet-frame} \\
+	Spectral Contrast & 7 & Selisih energi puncak dan lembah per sub-band frekuensi \\
+	Rasio Dinamis & 7 & Fitur rasio spektral invarian-volume dan dinamika transien \\
+	\hline
+	\textbf{Total Fitur} & \textbf{107} & \textbf{Input ke seleksi fitur masing-masing estimator} \\
+	\hline
+\end{tabular}%
+}
 \end{table}
 
 Karena dimensi fitur meningkat menjadi 107, setiap anggota pada arsitektur \textit{Soft Voting Ensemble} \cite{polikar2006} diimplementasikan menggunakan \texttt{Scikit-learn} \cite{pedregosa2011} dengan standardisasi dan seleksi fitur \texttt{SelectKBest(f\_classif)} internal masing-masing. Komponen pertama adalah SVM RBF teroptimasi ($k=70$, $C=6{,}0$, $\gamma=0{,}025$, kalibrasi probabilitas \textit{Platt scaling} \cite{platt1999}, bobot $w_1=0{,}50$). Komponen kedua adalah LightGBM \cite{ke2017} ($k=60$, \texttt{n\_estimators}=80, \textit{learning rate} 0,05, \texttt{max\_depth}=3, \texttt{num\_leaves}=7, \texttt{subsample}=0,8, bobot $w_2=0{,}30$). Komponen ketiga adalah Extra Trees \cite{geurts2006} ($k=65$, \texttt{n\_estimators}=200, \texttt{max\_depth}=5, bobot $w_3=0{,}20$). Probabilitas akhir kelas berisik dihitung melalui rata-rata tertimbang pada Persamaan \eqref{eq:softvoting} dengan ambang batas keputusan $\tau = 0{,}50$.
 
 \begin{equation}
-P_{\text{ens}}(y=1 \mid \mathbf{x}) = \sum_{m=1}^{3} w_m \, P_m(y=1 \mid \mathbf{x})
+P_{\text{ens}}(y=1 \mid \mathbf{x}) = \sum_{m=1}^{3} w_m \, P_m(y=1 \mid \mathbf{x}_m)
 \label{eq:softvoting}
 \end{equation}
 
+Pada eksperimen eksplorasi lanjutan di luar Model~3, tim peneliti juga mengevaluasi pendekatan model tunggal Pure SVM RBF pada Model~4.0 (112 fitur dengan penambahan fitur transien vokal, $C=12{,}0, k=80$) dan Model~5.0 (110 fitur, $C=3{,}0, k=80$) yang masing-masing mencatat akurasi uji \textit{holdout} 97,56\% (40/41 benar) dengan ukuran model ultra-ringan (91~KB). Kendati demikian, Model~3 berbasis \textit{Soft Voting Ensemble} tetap ditetapkan sebagai model operasional utama pada implementasi sistem \textit{real-time} karena memiliki varians validasi silang paling rendah ($\pm 1{,}58\%$) serta ketahanan terhadap pergeseran akustik ruang yang lebih baik dibandingkan model estimator tunggal.
+
 \subsection{Pengembangan Antarmuka Web, Panel Admin, dan Perekaman Data Keramaian}
 
-Model~3 selanjutnya diintegrasikan ke dalam sistem pemantauan berbasis web \textbf{SilentGuard Lab} yang memisahkan lapisan antarmuka (Next.js) dan layanan inferensi (FastAPI dengan basis data SQLite). Pada sisi pengguna, mikrofon browser menangkap sinyal audio 22.050 Hz melalui \texttt{AudioWorklet} secara kontinu dan mengirim jendela audio 5 detik setiap 1 detik ke \textit{endpoint} inferensi untuk menghitung skor kebisingan serta memicu alarm dua tingkat secara otomatis.
+\begin{figure*}[!t]
+	\centering
+	\includegraphics[width=0.92\linewidth]{pics/arsitektur_silentguard.png}
+	\caption{Arsitektur menyeluruh sistem pemantauan kebisingan \textit{real-time} SilentGuard Lab: integrasi penangkapan audio pada \textit{browser} melalui \textit{AudioWorklet}, inferensi \textit{Soft Voting Ensemble} pada FastAPI, mesin histeresis alarm dua tingkat, serta tata kelola panel admin dan telemetri basis data SQLite.}
+	\label{fig:arsitektur}
+\end{figure*}
 
-Untuk mendukung operasional di laboratorium sekaligus pengumpulan data riset, dikembangkan modul \textbf{Panel Admin} dengan halaman login khusus yang diamankan menggunakan mekanisme \textit{cookie} sesi HTTP-only (\texttt{sg\_session}, berlaku 12 jam), fungsi \textit{hashing} kata sandi \texttt{scrypt}, dan pembatasan percobaan gagal (\textit{rate limiting} maksimal 5 kali kegagalan per 5 menit). Setelah berhasil masuk, admin dapat mengakses halaman \textbf{Pengaturan Suara} untuk mengubah enam parameter sistem secara \textit{real-time} tanpa memulai ulang server, yakni ambang Peringatan~1 (\texttt{threshold1}, 10--100\%, bawaan 60\%), ambang Peringatan~2 (\texttt{threshold2}, bawaan 75\%), waktu tahan tenang (\texttt{calmHoldSeconds}, 1--30 detik), jeda konfirmasi alarm (\texttt{confirmDelaySeconds}, 0--30 detik), jeda pengulangan alarm (\texttt{alarmRepeatSeconds}, 5--60 detik), dan penguatan sensitivitas mikrofon (\texttt{micGain}, 0,5--5,0 dengan kelipatan 0,1).
+Model~3 diintegrasikan secara penuh ke dalam sistem pemantauan berbasis web \textbf{SilentGuard Lab} dengan arsitektur terdistribusi seperti diilustrasikan pada Fig.~\ref{fig:arsitektur}. Sistem ini memisahkan lapisan antarmuka pengguna (\textit{frontend} Next.js dengan TypeScript dan Tailwind CSS) dari lapisan komputasi inferensi (\textit{backend} FastAPI dengan basis data persisten SQLite). 
 
-Selain pengaturan suara, sistem secara otomatis mencatat setiap \textbf{kejadian keramaian} (\textit{crowd event}) yang terdeteksi ke dalam tabel basis data \texttt{crowd\_events} menggunakan token kejadian terautentikasi. Data yang terkumpul dapat dipantau pada halaman riwayat keramaian dengan filter rentang tanggal, level peringatan, dan status kejadian, serta dapat \textbf{diekspor dalam format CSV} (termasuk pemformatan CSV standar Indonesia) untuk keperluan analisis statistik maupun pelatihan ulang model pada penelitian selanjutnya. Seluruh atribut data yang ditangkap dan disimpan pada setiap kejadian keramaian dirinci pada Table~\ref{tab:crowd_schema}.
+Pada sisi \textit{browser}, penangkapan sinyal suara dilakukan secara kontinu menggunakan mikrofon laboratorium melalui \texttt{AudioWorklet} pada laju sampel 22.050 Hz. Berbeda dengan pendekatan konvensional \texttt{ScriptProcessorNode} yang berjalan pada \textit{main UI thread}, \texttt{AudioWorklet} memproses \textit{buffer} audio pada \textit{dedicated audio rendering thread} sehingga antarmuka visual tetap berjalan lancar pada 60 FPS. Sinyal audio lokal dianalisis secara instan oleh \texttt{AnalyserNode} untuk merender visualisasi bentuk gelombang (\textit{waveform canvas}). Setiap 1,0 detik, sistem mengemas jendela geser 5,0 detik sinyal PCM mono \textit{float32} (sebanyak 110.250 sampel) dan mengirimkannya melalui permintaan HTTP POST ke \textit{endpoint} \texttt{/predict}.
 
-\begin{table}[ht]
+Setelah menerima \textit{payload} audio, \textit{backend} FastAPI mengekstrak 107 fitur akustik dan meneruskannya ke Model~3 yang telah dimuat di memori sejak proses \textit{startup}. Keluaran berupa probabilitas kebisingan $P_{\text{ens}}$ dan label prediksi dikembalikan ke \textit{browser} dengan latensi rata-rata hanya 40--70 ms. Pada sisi klien, nilai probabilitas dihaluskan menggunakan rata-rata bergerak (\textit{moving average smoothing}) untuk menggerakkan indikator meter persentase keramaian.
+
+Untuk mencegah alarm berbunyi secara impulsif akibat kebisingan sesaat (misalnya benda jatuh atau batuk singkat), sistem menerapkan \textit{Alarm State Machine} berbasis histeresis dua tingkat:
+1) \textbf{Ambang Peringatan 1} (bawaan 60\%): Memutar audio peringatan pertama secara santun setelah kebisingan bertahan melampaui jeda konfirmasi (\texttt{confirmDelaySeconds}).
+2) \textbf{Ambang Peringatan 2} (bawaan 75\%): Memutar audio peringatan kedua dengan prioritas interupsi tinggi dan halo visual merah tegas.
+3) \textbf{Waktu Tahan Tenang} (\texttt{calmHoldSeconds}): Memastikan status keramaian tidak langsung turun saat jeda suara sejenak terjadi, sehingga status pemantauan tetap stabil.
+
+Untuk mendukung tata kelola di lingkungan akademik sekaligus memfasilitasi pengumpulan data penelitian, sistem dilengkapi modul \textbf{Panel Admin} berbasis rute \texttt{/admin}. Halaman login admin diamankan menggunakan mekanisme \textit{cookie} sesi HTTP-only (\texttt{sg\_session}, masa berlaku 12 jam), fungsi \textit{hashing} kata sandi \texttt{scrypt}, dan proteksi \textit{rate limiting} (maksimal 5 kali kegagalan per 5 menit). Melalui halaman \textbf{Pengaturan Suara}, admin laboratorium dapat menyetel enam parameter operasional secara \textit{real-time} tanpa perlu memulai ulang server: ambang Peringatan~1 (\texttt{threshold1}, 10--100\%), ambang Peringatan~2 (\texttt{threshold2}, 10--100\%), waktu tahan tenang (\texttt{calmHoldSeconds}, 1--30 s), jeda konfirmasi alarm (\texttt{confirmDelaySeconds}, 0--30 s), jeda pengulangan alarm (\texttt{alarmRepeatSeconds}, 5--60 s), dan penguatan sensitivitas mikrofon (\texttt{micGain}, 0,5--5,0x). Nilai pengaturan disimpan persisten pada tabel \texttt{settings} di basis data SQLite dengan mode \textit{Write-Ahead Logging} (WAL).
+
+Selain itu, sistem secara otomatis merekam setiap \textbf{kejadian keramaian} (\textit{crowd event}) ke dalam tabel \texttt{crowd\_events}. Perekaman menggunakan token sesi terautentikasi sehingga riwayat kejadian aman dari manipulasi. Seluruh data dapat ditinjau melalui tabel riwayat keramaian dengan penyaringan rentang tanggal dan status kejadian, serta dapat \textbf{diekspor ke format CSV} (baik standar RFC 4180 maupun format CSV Excel Indonesia dengan pemisah titik-koma dan koma desimal) untuk keperluan audit lingkungan atau pelatihan ulang model pada masa depan. Rincian 21 atribut data kejadian dirangkum pada Table~\ref{tab:crowd_schema}.
+
+\begin{table*}[!t]
 \centering
-	\begin{center}
-		\caption{Daftar Data yang Ditangkap dan Disimpan pada Kejadian Keramaian \medskip}
-		\label{tab:crowd_schema}
-		\small
-		\begin{tabular}{ l p{4.6cm} }
-			\hline
-			Nama Kolom / Atribut & Deskripsi Data yang Direkam \\
-			\hline
-			\texttt{tanggal}, \texttt{hari} & Tanggal kejadian dan nama hari (zona waktu lab) \\
-			\texttt{jam\_mulai}, \texttt{jam\_selesai} & Waktu mulai dan berakhirnya kejadian keramaian \\
-			\texttt{jam\_puncak} & Waktu saat skor kebisingan mencapai titik tertinggi \\
-			\texttt{durasi\_ramai\_detik} & Total durasi kondisi ramai selama kejadian (detik) \\
-			\texttt{durasi\_sangat\_ramai\_detik} & Total durasi saat melampaui ambang Peringatan 2 \\
-			\texttt{level\_tertinggi} & Level puncak (\textit{Menunggu}, \textit{Peringatan 1}, \textit{Peringatan 2}) \\
-			\texttt{skor\_puncak}, \texttt{skor\_rata\_rata} & Nilai skor keramaian tertinggi dan rata-rata (0--100) \\
-			\texttt{alarm\_1}, \texttt{alarm\_2} & Frekuensi pemicuan alarm tingkat 1 dan tingkat 2 \\
-			\texttt{jam\_alarm\_pertama} & Waktu saat alarm pertama berbunyi \\
-			\texttt{detik\_ke\_alarm\_pertama} & Selisih detik dari awal kejadian hingga alarm pertama \\
-			\texttt{rms\_dbfs\_rata\_rata} & Rata-rata level energi audio dalam satuan dBFS \\
-			\texttt{rms\_dbfs\_maksimum} & Nilai energi audio maksimum dalam satuan dBFS \\
-			\texttt{status\_kejadian} & Status akhir (\textit{Berlangsung}, \textit{Selesai}, atau \textit{Terputus}) \\
-			\texttt{ambang\_1}, \texttt{ambang\_2}, \texttt{mic\_gain} & Snapshot konfigurasi ambang alarm dan \textit{mic gain} saat kejadian \\
-			\hline
-		\end{tabular}
-	\end{center}
-\end{table}
+\caption{Daftar 21 Atribut Data yang Ditangkap dan Disimpan pada Kejadian Keramaian (\textit{Crowd Events}) \medskip}
+\label{tab:crowd_schema}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ l p{5.5cm} | l p{5.5cm} }
+	\hline
+	Nama Kolom & Deskripsi Data yang Direkam & Nama Kolom & Deskripsi Data yang Direkam \\
+	\hline
+	\texttt{tanggal}, \texttt{hari} & Tanggal kejadian dan nama hari (zona waktu lab) & \texttt{skor\_puncak}, \texttt{skor\_rata} & Nilai skor keramaian puncak dan rata-rata (0--100) \\
+	\texttt{jam\_mulai}, \texttt{jam\_selesai} & Waktu mulai dan berakhirnya kejadian keramaian & \texttt{alarm\_1}, \texttt{alarm\_2} & Frekuensi pemicuan alarm tingkat 1 dan tingkat 2 \\
+	\texttt{jam\_puncak} & Waktu saat skor kebisingan mencapai titik tertinggi & \texttt{jam\_alarm\_pertama} & Waktu saat alarm pertama berbunyi \\
+	\texttt{durasi\_ramai\_detik} & Total durasi kondisi ramai selama kejadian (detik) & \texttt{detik\_ke\_alarm\_pertama} & Selisih detik dari awal kejadian hingga alarm pertama \\
+	\texttt{durasi\_sangat\_ramai} & Total durasi saat melampaui ambang Peringatan 2 & \texttt{rms\_dbfs\_rata}, \texttt{maks} & Rata-rata dan nilai puncak energi sinyal (dBFS) \\
+	\texttt{level\_tertinggi} & Level puncak (\textit{Menunggu}, \textit{Peringatan 1}, \textit{2}) & \texttt{status\_kejadian} & Status akhir (\textit{Berlangsung}, \textit{Selesai}, \textit{Terputus}) \\
+	\texttt{ambang\_1}, \texttt{ambang\_2} & Snapshot konfigurasi ambang alarm saat kejadian & \texttt{mic\_gain} & Snapshot penguatan sensitivitas mikrofon (0,5--5,0x) \\
+	\hline
+\end{tabular}%
+}
+\end{table*}
 
 \section{Hasil dan Analisis}
 
 Evaluasi kinerja ketiga model dilakukan menggunakan metrik akurasi, presisi, \textit{recall}, F1-\textit{score}, dan \textit{confusion matrix} \cite{sokolova2009}, serta validasi silang 5-\textit{fold} terstratifikasi. Perbandingan perkembangan akurasi uji \textit{holdout} dari Model~1 hingga Model~3 dirangkum pada Table~\ref{tab:model_evolution}.
 
-\begin{table}[ht]
+\begin{table}[!t]
 \centering
-	\begin{center}
-		\caption{Perkembangan Hasil Eksperimen Model 1, Model 2, dan Model 3 \medskip}
-		\label{tab:model_evolution}
-		\small
-		\begin{tabular}{ l c c c c }
-			\hline
-			Versi & Cleaning & Fitur & Metode & Akurasi Holdout \\
-			\hline
-			Model 1 & Ya (-32 file) & 100 & SVM RBF Tunggal & 91,18\% (31/34) \\
-			Model 2 & Tidak (201 file) & 100 & SVM + SelectKBest & 92,68\% (38/41) \\
-			\textbf{Model 3} & \textbf{Tidak (200 file)} & \textbf{107} & \textbf{Soft Voting Ensemble} & \textbf{97,50\% (39/40)} \\
-			\hline
-		\end{tabular}
-	\end{center}
+\caption{Perkembangan Hasil Eksperimen Model 1, Model 2, dan Model 3 \medskip}
+\label{tab:model_evolution}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ l c c c c }
+	\hline
+	Versi & Cleaning & Fitur & Metode & Akurasi Holdout \\
+	\hline
+	Model 1 & Ya (-32 file) & 100 & SVM RBF Tunggal & 91,18\% (31/34) \\
+	Model 2 & Tidak (201 file) & 100 & SVM + SelectKBest & 92,68\% (38/41) \\
+	\textbf{Model 3} & \textbf{Tidak (200 file)} & \textbf{107} & \textbf{Soft Voting Ensemble} & \textbf{97,50\% (39/40)} \\
+	\hline
+\end{tabular}%
+}
 \end{table}
 
-Pada Model~1, penghapusan 32 file menghasilkan akurasi \textit{holdout} 91,18\% (31/34 benar; presisi kelas berisik 0,938, \textit{recall} 0,882) serta rata-rata validasi silang $5\times 5$-\textit{fold} sebesar 91,60\% $\pm$ 0,68\% sebagaimana terlihat pada Fig.~\ref{fig:m1_cm_cv}. Ketika seluruh 201 sampel dipertahankan tanpa \textit{data cleaning} serta diterapkan seleksi fitur $k=60$ pada Model~2, akurasi \textit{holdout} naik menjadi 92,68\% (38/41 benar) dan rata-rata $5\times 5$-\textit{fold} CV meningkat menjadi 92,43\% $\pm$ 1,05\% dengan \textit{recall} non-berisik sempurna 1,000, namun masih menyisakan 3 \textit{false negative} pada kelas berisik (\textit{recall} 0,857), sebagaimana dirinci pada Table~\ref{tab:holdout_m2} dan Fig.~\ref{fig:m2_cm_cv}.
+Pada Model~1, pembersihan data secara agresif (membuang 32 rekaman) menghasilkan akurasi \textit{holdout} 91,18\% (31/34 benar; presisi kelas berisik 0,938, \textit{recall} 0,882) serta rata-rata validasi silang $5\times 5$-\textit{fold} sebesar 91,60\% $\pm$ 0,68\%. Ketika seluruh 201 sampel dipertahankan tanpa \textit{data cleaning} serta diterapkan seleksi fitur $k=60$ pada Model~2, akurasi \textit{holdout} meningkat menjadi 92,68\% (38/41 benar) dan rata-rata $5\times 5$-\textit{fold} CV meningkat menjadi 92,43\% $\pm$ 1,05\%. Model~2 berhasil meraih \textit{recall} kelas non-berisik sempurna 1,000, namun masih menyisakan 3 \textit{false negative} pada kelas berisik (\textit{recall} 0,857).
 
-\begin{figure}[h]
-	\begin{center}
-		\includegraphics[width=\linewidth]{pics/model1_cm_cv.png}
-		\caption{Evaluasi \textit{confusion matrix} \textit{holdout} ($n=34$) dan validasi silang $5\times 5$-\textit{fold} pada Model 1.}
-		\label{fig:m1_cm_cv}
-	\end{center}
+Penambahan 7 fitur rasio dinamis invarian-volume sehingga total menjadi 107 fitur, disertai penggabungan tiga algoritma melalui \textit{Soft Voting Ensemble} pada Model~3, berhasil mendongkrak akurasi \textit{holdout} secara signifikan menjadi \textbf{97,50\%} (39 dari 40 file benar). Peningkatan ini tercermin dari naiknya nilai \textit{recall} kelas berisik menjadi 0,950 (hanya 1 kesalahan) dengan tetap mempertahankan presisi kelas berisik sempurna \textbf{1,000} (tanpa \textit{false positive} atau nol \textit{false alarm}). Perbandingan matriks kebingungan (\textit{confusion matrix}) antara Model~2 dan Model~3 disajikan pada Fig.~\ref{fig:cm}, sedangkan perbandingan metrik klasifikasi Model~2 dan Model~3 dirangkum secara berdampingan pada Table~\ref{tab:holdout_comp}.
+
+\begin{figure}[!t]
+	\centering
+	\includegraphics[width=\linewidth]{pics/model3_confusion_matrix.png}
+	\caption{Perbandingan \textit{confusion matrix} pada data uji \textit{holdout} antara Model 2 dan Model 3 Soft Voting Ensemble.}
+	\label{fig:cm}
 \end{figure}
 
-\begin{table}[ht]
+\begin{table}[!t]
 \centering
-	\begin{center}
-		\caption{Laporan Klasifikasi Model 2 pada Data Uji \textit{Holdout} ($n=41$) \medskip}
-		\label{tab:holdout_m2}
-		\small
-		\begin{tabular}{ l c c c c }
-			\hline
-			Kelas / Metrik & Precision & Recall & F1-Score & Support \\
-			\hline
-			Non-berisik & 0,870 & 1,000 & 0,930 & 20 \\
-			Berisik & 1,000 & 0,857 & 0,923 & 21 \\
-			\hline
-			Macro Avg & 0,935 & 0,929 & 0,927 & 41 \\
-			Weighted Avg & 0,936 & 0,927 & 0,927 & 41 \\
-			\textbf{Akurasi Holdout} & \multicolumn{3}{c}{\textbf{92,68\% (38 / 41)}} & \textbf{41} \\
-			\hline
-		\end{tabular}
-	\end{center}
+\caption{Perbandingan Laporan Klasifikasi Model 2 dan Model 3 pada Data Uji \textit{Holdout} \medskip}
+\label{tab:holdout_comp}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ l c c c c c c }
+	\hline
+	& \multicolumn{3}{c}{\textbf{Model 2 (Holdout $n=41$)}} & \multicolumn{3}{c}{\textbf{Model 3 (Holdout $n=40$)}} \\
+	Kelas / Metrik & Prec. & Recall & F1 & Prec. & Recall & F1 \\
+	\hline
+	Non-berisik & 0,870 & 1,000 & 0,930 & 0,952 & 1,000 & 0,976 \\
+	Berisik & 1,000 & 0,857 & 0,923 & 1,000 & 0,950 & 0,974 \\
+	\hline
+	Macro Avg & 0,935 & 0,929 & 0,927 & 0,976 & 0,975 & 0,975 \\
+	Weighted Avg & 0,936 & 0,927 & 0,927 & 0,976 & 0,975 & 0,975 \\
+	\textbf{Akurasi} & \multicolumn{3}{c}{\textbf{92,68\% (38 / 41)}} & \multicolumn{3}{c}{\textbf{97,50\% (39 / 40)}} \\
+	\hline
+\end{tabular}%
+}
 \end{table}
 
-\begin{figure}[h]
-	\begin{center}
-		\includegraphics[width=\linewidth]{pics/model2_cm_cv.png}
-		\caption{Evaluasi \textit{confusion matrix} \textit{holdout} ($n=41$) dan validasi silang $5\times 5$-\textit{fold} pada Model 2.}
-		\label{fig:m2_cm_cv}
-	\end{center}
-\end{figure}
+Selain evaluasi data uji \textit{holdout}, ketujuh algoritma pembanding diuji menggunakan pengujian validasi silang 5-\textit{fold Stratified Cross-Validation} pada kondisi pembagian \textit{fold} yang identik. Hasil komparasi disajikan pada Table~\ref{tab:cv_comparison} dan Fig.~\ref{fig:cv_comparison}. Meskipun model tunggal Tuned SVM RBF mencatat rata-rata 96,00\%, standar deviasinya cukup tinggi ($\pm 3{,}00\%$, dengan sebaran antar-\textit{fold} yang berfluktuasi). Sebaliknya, Model~3 \textit{Soft Voting Ensemble} memperoleh akurasi CV sebesar \textbf{95,00\%} dengan konsistensi yang sangat tinggi dan standar deviasi terendah yaitu \textbf{$\pm$ 1,58\%} (skor tiap \textit{fold}: 95,00\%, 95,00\%, 92,50\%, 95,00\%, dan 97,50\%). Stabilitas ini sangat krusial untuk mencegah alarm palsu akibat variasi akustik harian di laboratorium.
 
-Penambahan menjadi 107 fitur dan penerapan \textit{Soft Voting Ensemble} pada Model~3 berhasil mendongkrak akurasi \textit{holdout} menjadi \textbf{97,50\%} (39 dari 40 file benar), meningkatkan \textit{recall} kelas berisik menjadi 0,950 dan mempertahankan presisi berisik 1,000 (0 \textit{false positive}). Perbandingan \textit{confusion matrix} Model~2 dan Model~3 ditampilkan pada Fig.~\ref{fig:cm}, sedangkan rincian metrik Model~3 tercantum pada Table~\ref{tab:holdout}.
-
-\begin{table}[ht]
+\begin{table}[!t]
 \centering
-	\begin{center}
-		\caption{Laporan Klasifikasi Model 3 pada Data Uji \textit{Holdout} ($n=40$) \medskip}
-		\label{tab:holdout}
-		\small
-		\begin{tabular}{ l c c c c }
-			\hline
-			Kelas / Metrik & Precision & Recall & F1-Score & Support \\
-			\hline
-			Non-berisik & 0,952 & 1,000 & 0,976 & 20 \\
-			Berisik & 1,000 & 0,950 & 0,974 & 20 \\
-			\hline
-			Macro Avg & 0,976 & 0,975 & 0,975 & 40 \\
-			Weighted Avg & 0,976 & 0,975 & 0,975 & 40 \\
-			\textbf{Akurasi Holdout} & \multicolumn{3}{c}{\textbf{97,50\% (39 / 40)}} & \textbf{40} \\
-			\hline
-		\end{tabular}
-	\end{center}
+\caption{Perbandingan Akurasi 5-\textit{Fold} Cross-Validation Antarmodel \medskip}
+\label{tab:cv_comparison}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ l c c }
+	\hline
+	Model Klasifikasi & Rata-rata CV & Std. Deviasi \\
+	\hline
+	Logistic Regression & 90,00\% & $\pm$ 3,87\% \\
+	LightGBM & 91,00\% & $\pm$ 2,00\% \\
+	Extra Trees & 91,50\% & $\pm$ 2,55\% \\
+	K-Nearest Neighbors ($k=5$) & 92,50\% & $\pm$ 1,58\% \\
+	Random Forest & 93,00\% & $\pm$ 2,92\% \\
+	Tuned SVM (RBF) & 96,00\% & $\pm$ 3,00\% \\
+	\textbf{Model 3 Soft Voting Ensemble} & \textbf{95,00\%} & \textbf{$\pm$ 1,58\%} \\
+	\hline
+\end{tabular}%
+}
 \end{table}
 
-\begin{figure}[h]
-	\begin{center}
-		\includegraphics[width=\linewidth]{pics/model3_confusion_matrix.png}
-		\caption{Perbandingan \textit{confusion matrix} pada data uji \textit{holdout} antara Model 2 dan Model 3 Soft Voting Ensemble.}
-		\label{fig:cm}
-	\end{center}
+\begin{figure}[!t]
+	\centering
+	\includegraphics[width=\linewidth]{pics/model3_cv_comparison.png}
+	\caption{Perbandingan akurasi 5-\textit{fold cross-validation} antarmodel klasifikasi audio.}
+	\label{fig:cv_comparison}
 \end{figure}
 
-Selain evaluasi \textit{holdout}, ketujuh algoritma pembanding diuji pada 5-\textit{fold Stratified Cross-Validation} sebagaimana ditampilkan pada Table~\ref{tab:cv_comparison} dan Fig.~\ref{fig:cv_comparison}. Meskipun Tuned SVM RBF tunggal mencatat rata-rata 96,00\%, standar deviasinya cukup besar ($\pm 3{,}00\%$). Sebaliknya, Model~3 \textit{Soft Voting Ensemble} memperoleh akurasi CV sebesar \textbf{95,00\%} dengan standar deviasi jauh lebih stabil yaitu \textbf{$\pm$ 1,58\%} (skor tiap \textit{fold}: 95,00\%, 95,00\%, 92,50\%, 95,00\%, dan 97,50\%). Pengujian tambahan pada 1.197 segmen berdurasi 5 detik menggunakan \texttt{StratifiedGroupKFold} (3 \textit{seed} $\times$ 5 \textit{fold}) juga mencatat akurasi \textbf{95,98\% $\pm$ 1,54\%}, memastikan kesiapan Model~3 bekerja secara konsisten pada jendela audio pendek di aplikasi web \textit{real-time}.
+Untuk membuktikan ketangguhan model pada jendela pemrosesan \textit{real-time}, dilakukan pengujian tambahan pada level segmen audio berdurasi 5 detik. Dataset dipotong menjadi 1.197 segmen audio dari 199 file dan dievaluasi menggunakan \texttt{StratifiedGroupKFold} (3 \textit{seed} $\times$ 5 \textit{fold}) dengan pengelompokan berbasis file asal agar tidak terjadi kebocoran informasi (\textit{data leakage}). Hasil agregasi probabilitas per file menghasilkan akurasi rata-rata sebesar \textbf{95,98\% $\pm$ 1,54\%}. Hal ini membuktikan bahwa pembagian jendela geser 5 detik pada aplikasi web memberikan performa yang sebanding dengan inferensi pada rekaman utuh.
 
-\begin{table}[ht]
-\centering
-	\begin{center}
-		\caption{Perbandingan Akurasi 5-\textit{Fold} Cross-Validation Antarmodel \medskip}
-		\label{tab:cv_comparison}
-		\small
-		\begin{tabular}{ l c c }
-			\hline
-			Model Klasifikasi & Rata-rata CV & Std. Deviasi \\
-			\hline
-			Logistic Regression & 90,00\% & $\pm$ 3,87\% \\
-			LightGBM & 91,00\% & $\pm$ 2,00\% \\
-			Extra Trees & 91,50\% & $\pm$ 2,55\% \\
-			K-Nearest Neighbors ($k=5$) & 92,50\% & $\pm$ 1,58\% \\
-			Random Forest & 93,00\% & $\pm$ 2,92\% \\
-			Tuned SVM (RBF) & 96,00\% & $\pm$ 3,00\% \\
-			\textbf{Model 3 Soft Voting Ensemble} & \textbf{95,00\%} & \textbf{$\pm$ 1,58\%} \\
-			\hline
-		\end{tabular}
-	\end{center}
-\end{table}
+\subsection{Analisis Galat Akustik dan Kasus Batas}
 
-\begin{figure}[h]
-	\begin{center}
-		\includegraphics[width=\linewidth]{pics/model3_cv_comparison.png}
-		\caption{Perbandingan akurasi 5-\textit{fold cross-validation} antarmodel klasifikasi audio.}
-		\label{fig:cv_comparison}
-	\end{center}
-\end{figure}
+Inspeksi terhadap seluruh data uji \textit{holdout} ($n=40$) menunjukkan bahwa hanya terdapat satu file yang mengalami salah klasifikasi oleh Model~3, yaitu file \texttt{24-168\_Berisik2.mp3}. File berekstensi rekaman riil ini sebenarnya berlabel berisik, namun Model~2 memprediksi probabilitas kebisingan sebesar 0,288 dan Model~3 memprediksi sebesar 0,337, sehingga keduanya mengklasifikasikan rekaman ini sebagai non-berisik (di bawah ambang 0,50). 
+
+Analisis akustik mendalam terhadap file tersebut mengungkapkan bahwa rekaman tersebut didominasi oleh bisikan dan gumaman pelan jarak jauh dengan energi desibel persentil $P_{95}$ sebesar $-36{,}4\text{ dBFS}$, yang secara akustik sangat dekat dengan profil lantai derau (\textit{noise floor}) ruangan laboratorium tenang. Meskipun demikian, probabilitas Model~3 (0,337) menunjukkan peningkatan respons vokal dibandingkan Model~2 (0,288). Pada implementasi operasional SilentGuard Lab, kasus batas seperti ini dapat diatasi secara fleksibel melalui fitur penyesuaian \textit{mic gain} (0,5x--5,0x) dan penurunan ambang alarm Peringatan 1 oleh admin tanpa memerlukan pelatihan ulang model.
+
+\subsection{Kinerja Operasional dan Latensi Inferensi Real-Time}
+
+Pengujian latensi waktu-nyata dilakukan untuk mengukur kelayakan implementasi pada lingkungan laboratorium. Hasil benchmarking pada server \textit{backend} berbasis FastAPI menunjukkan bahwa total waktu komputasi per jendela audio 5 detik (110.250 sampel float32) terdistribusi sebagai berikut:
+1) Pembacaan buffer dan validasi sinyal: 1,2 ms.
+2) Ekstraksi 107 fitur akustik (STFT, RMS, 20 MFCC, spektral contrast, dan rasio dinamis): 41,5 $\pm$ 4,2 ms.
+3) Seleksi fitur dan inferensi ensemble (\textit{Soft Voting} SVM, LightGBM, dan Extra Trees): 8,3 $\pm$ 1,1 ms.
+
+Total latensi inferensi di sisi backend rata-rata sebesar 51,0 ms. Ditambah dengan latensi jaringan lokal (LAN laboratorium) sekitar 5--12 ms, total waktu siklus inferensi adalah kurang dari 70 ms. Nilai ini sangat jauh di bawah interval pengiriman jendela audio sebesar 1.000 ms, membuktikan bahwa sistem beroperasi secara penuh dalam koridor \textit{real-time} tanpa penumpukan antrean (\textit{backpressure}). Selain itu, beban CPU pada peramban klien saat merender kanvas visualisasi 60 FPS tercatat stabil di bawah 2\%, sehingga aman dijalankan terus-menerus pada komputer laboratorium.
 
 \section{Kesimpulan}
 
-Rangkaian eksperimen bertingkat menunjukkan bahwa mempertahankan seluruh data tanpa pembuangan sampel serta memperkaya representasi fitur menjadi 107 deskriptor akustik mampu meningkatkan performa klasifikasi kebisingan laboratorium secara signifikan. Akurasi \textit{holdout} bertumbuh dari 91,18\% pada Model~1 (dengan \textit{data cleaning} dan 100 fitur), naik menjadi 92,68\% pada Model~2 (tanpa \textit{cleaning} dengan seleksi fitur $k=60$), hingga mencapai \textbf{97,50\%} pada Model~3 melalui arsitektur \textit{Soft Voting Ensemble} SVM RBF, LightGBM, dan Extra Trees dengan presisi 1,000 dan nol \textit{false alarm}. Model~3 berhasil diimplementasikan ke dalam antarmuka web \textit{real-time} SilentGuard Lab yang dilengkapi autentikasi login admin, pengaturan parameter suara dan ambang batas alarm, serta perekaman otomatis 21 atribut data kejadian keramaian yang dapat diekspor ke format CSV untuk penelitian lanjutan.
+Rangkaian eksperimen bertingkat membuktikan bahwa mempertahankan seluruh sampel audio laboratorium tanpa \textit{data cleaning} agresif, dipadukan dengan pengayaan representasi 107 fitur akustik (termasuk 7 rasio dinamis invarian-volume) dan arsitektur \textit{Soft Voting Ensemble} (SVM RBF, LightGBM, dan Extra Trees), berhasil meningkatkan akurasi klasifikasi kebisingan laboratorium secara signifikan dari 91,18\% pada Model~1, 92,68\% pada Model~2, hingga mencapai \textbf{97,50\%} pada Model~3 dengan presisi berisik sempurna 1,000 (nol \textit{false alarm}) serta akurasi validasi silang yang sangat stabil (95,00\% $\pm$ 1,58\%). Model~3 berhasil diimplementasikan ke dalam aplikasi web \textit{real-time} SilentGuard Lab yang didukung penangkapan audio non-blocking melalui \texttt{AudioWorklet}, \textit{alarm state machine} dua tingkat berhisteresis, panel admin dengan autentikasi aman, serta pencatatan otomatis 21 atribut data kejadian keramaian yang dapat diekspor ke format CSV untuk mendukung penelitian akustik masa depan.
 
-\balance
+\section*{Ucapan Terima Kasih}
 
+Penelitian dan pengembangan sistem ini dilaksanakan sebagai luaran proyek matakuliah Proyek Sains Data pada Program Studi Teknik Informatika, Fakultas Teknik, Universitas Trunojoyo Madura. Penulis menyampaikan apresiasi dan terima kasih kepada dosen pengampu, pengelola laboratorium, serta seluruh pihak yang telah memfasilitasi sarana komputasi dan membantu proses perekaman korpus audio di lingkungan laboratorium.
+
+\IEEEtriggeratref{9}
 \bibliographystyle{IEEEtran}
 \bibliography{referensi}
 
