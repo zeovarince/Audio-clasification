@@ -147,7 +147,10 @@ F = \frac{\left(\prod_{k=1}^{K} p_k\right)^{1/K}}{\frac{1}{K}\sum_{k=1}^{K} p_k}
 Untuk mengekstraksi karakteristik timbre sesuai persepsi pendengaran manusia, spektrum daya $E_k$ dipetakan melalui $J=40$ filter Mel $H_{j,k}$, diambil logaritma naturalnya, lalu ditransformasikan dengan DCT-II untuk memperoleh 20 koefisien MFCC ($C_n$) pada Persamaan \eqref{eq:mfcc}.
 
 \begin{equation}
-M_j = \sum_{k=1}^{K} E_k H_{j,k}, \quad C_n = \sum_{j=1}^{J} \ln(M_j) \cos\left[\frac{\pi n}{J}\left(j - \frac{1}{2}\right)\right]
+\begin{aligned}
+M_j &= \sum_{k=1}^{K} E_k H_{j,k} \\
+C_n &= \sum_{j=1}^{J} \ln(M_j) \cos\left[\frac{\pi n}{J}\left(j - \frac{1}{2}\right)\right]
+\end{aligned}
 \label{eq:mfcc}
 \end{equation}
 
