@@ -1,0 +1,15 @@
+{
+  "files": 200,
+  "duplicate_groups": 15,
+  "files_in_duplicate_groups": 34,
+  "redundant_copies": 19,
+  "cross_label_duplicate_groups": 0,
+  "train_files": 160,
+  "test_files": 40,
+  "test_files_with_train_duplicate": 8,
+  "prefixes_total": 35,
+  "prefixes_in_test": 27,
+  "prefixes_shared": 27,
+  "split": "balanced stratified reconstruction, seed 42, legacy MT19937",
+  "prefix_definition": "^(\\d+-\\d+)"
+}
